@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profile — RansomShield</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--neon:#00f5d4;--neon2:#7b61ff;--accent:#ff3cac;--ok:#00ff99;--danger:#ff4b6e;--bg:#030a12;--surface:#0a1628;--border:rgba(0,245,212,.1);--border2:rgba(123,97,255,.14);--text:#e2eaf4;--muted:#4a6580;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100vh;background:var(--bg);font-family:'Rajdhani',sans-serif;color:var(--text)}
+    .bg-fixed{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+    .bg-fixed::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(123,97,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(123,97,255,.025) 1px,transparent 1px);background-size:60px 60px;animation:gridDrift 30s linear infinite}
+    @keyframes gridDrift{to{transform:translate(60px,60px)}}
+    .orb{position:absolute;border-radius:50%;filter:blur(120px);animation:orbFloat var(--dur,14s) ease-in-out infinite alternate}
+    .orb-1{width:550px;height:550px;background:var(--neon2);opacity:.1;top:-200px;left:-150px;--dur:16s}
+    .orb-2{width:450px;height:450px;background:var(--accent);opacity:.08;bottom:-150px;right:-100px;--dur:12s}
+    .orb-3{width:300px;height:300px;background:var(--neon);opacity:.06;top:40%;left:55%;--dur:20s}
+    @keyframes orbFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,30px) scale(1.08)}}
+
+    .topbar{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(3,10,18,.94);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;gap:12px}
+    .logo{font-family:'Orbitron',monospace;font-size:15px;font-weight:900;background:linear-gradient(135deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .ver{font-family:'Orbitron',monospace;font-size:7px;color:var(--muted);letter-spacing:.15em}
+    .topbar-nav{display:flex;align-items:center;gap:2px;flex:1;justify-content:center;flex-wrap:wrap}
+    .nav-link{padding:7px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-family:'Orbitron',monospace;font-size:8.5px;letter-spacing:.08em;transition:all .2s;position:relative;white-space:nowrap}
+    .nav-link:hover{color:var(--neon);background:rgba(0,245,212,.06)}
+    .nav-link.active{color:var(--neon);background:rgba(0,245,212,.09);border:1px solid rgba(0,245,212,.15)}
+    .badge{position:absolute;top:2px;right:2px;min-width:15px;height:15px;padding:0 3px;background:var(--danger);border-radius:8px;font-size:8px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace}
+    .topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+    .user-pill{display:flex;align-items:center;gap:7px;padding:5px 12px;background:rgba(123,97,255,.1);border:1px solid var(--border2);border-radius:30px;font-family:'Orbitron',monospace;font-size:8.5px;color:var(--neon2)}
+    .sdot{width:6px;height:6px;background:var(--ok);border-radius:50%;box-shadow:0 0 7px var(--ok);animation:blink 1.6s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+    .btn-logout{padding:6px 14px;background:transparent;border:1px solid rgba(255,75,110,.25);border-radius:7px;color:var(--danger);font-family:'Orbitron',monospace;font-size:8.5px;cursor:pointer;transition:all .2s;text-decoration:none}
+    .btn-logout:hover{background:rgba(255,75,110,.1)}
+
+    .main{max-width:860px;margin:0 auto;padding:36px 24px 80px;position:relative;z-index:1}
+    .page-title{font-family:'Orbitron',monospace;font-size:20px;font-weight:900;background:linear-gradient(135deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px}
+    .page-sub{font-size:14px;color:var(--muted);margin-bottom:28px}
+
+    .flash{padding:13px 18px;border-radius:10px;margin-bottom:22px;font-size:14px;animation:fadeUp .3s ease}
+    .flash.success{background:rgba(0,255,153,.07);border:1px solid rgba(0,255,153,.22);color:var(--ok)}
+    .flash.error{background:rgba(255,75,110,.08);border:1px solid rgba(255,75,110,.25);color:var(--danger)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+    /* PROFILE DISPLAY CARD */
+    .profile-display{background:rgba(10,22,40,.97);border:1px solid rgba(0,245,212,.15);border-radius:16px;padding:28px;margin-bottom:24px;animation:fadeUp .4s ease both}
+    .pd-head{display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid rgba(0,245,212,.07)}
+    .pd-avatar{width:64px;height:64px;background:linear-gradient(135deg,var(--neon2),var(--neon));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+    .pd-info .pd-name{font-family:'Orbitron',monospace;font-size:18px;font-weight:700;color:var(--text);margin-bottom:4px}
+    .pd-info .pd-roll{font-family:'Orbitron',monospace;font-size:9px;color:var(--neon2);letter-spacing:.2em}
+    .pd-info .pd-branch{font-size:13px;color:var(--muted);margin-top:4px}
+    .pd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .pd-field{background:rgba(0,245,212,.03);border:1px solid rgba(0,245,212,.06);border-radius:10px;padding:12px 16px}
+    .pd-label{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:5px}
+    .pd-value{font-size:14px;font-weight:600;color:var(--text)}
+    .pd-value.empty{color:var(--muted);font-style:italic;font-weight:400}
+    .pd-notes{grid-column:1/-1;background:rgba(123,97,255,.04);border:1px solid rgba(123,97,255,.1);border-radius:10px;padding:14px 16px}
+    .pd-notes .pd-label{color:var(--neon2)}
+    .pd-notes .pd-value{font-size:13px;line-height:1.7;color:#8ab0cc}
+    .chip-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+    .chip{padding:3px 10px;border-radius:20px;font-family:'Orbitron',monospace;font-size:8px;letter-spacing:.08em;background:rgba(0,245,212,.07);color:var(--neon);border:1px solid rgba(0,245,212,.15)}
+
+    /* FORM CARD */
+    .card{background:rgba(10,22,40,.97);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px;animation:fadeUp .4s ease both}
+    .card:hover{border-color:rgba(0,245,212,.16)}
+    .card-head{display:flex;align-items:center;gap:12px;padding:18px 28px;background:rgba(0,245,212,.02);border-bottom:1px solid rgba(255,255,255,.04)}
+    .card-icon{font-size:20px}
+    .card-title{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;color:var(--neon);letter-spacing:.1em}
+    .card-body{padding:24px 28px}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .field{margin-bottom:18px}
+    .field label{display:block;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-bottom:7px}
+    .field input,.field select,.field textarea{width:100%;padding:11px 14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:500;outline:none;transition:all .25s;-webkit-appearance:none;appearance:none}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--neon2);background:rgba(123,97,255,.04);box-shadow:0 0 0 3px rgba(123,97,255,.1)}
+    .field input::placeholder,.field textarea::placeholder{color:rgba(74,101,128,.5)}
+    .field input[readonly]{background:rgba(255,255,255,.015);cursor:default;color:var(--muted)}
+    .field select option{background:#0a1628}
+    .field textarea{resize:vertical;min-height:80px;line-height:1.6}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+    .chips input[type="checkbox"]{display:none}
+    .chips label{padding:6px 14px;border:1px solid rgba(255,255,255,.07);border-radius:30px;font-family:'Orbitron',monospace;font-size:9px;letter-spacing:.08em;color:var(--muted);cursor:pointer;transition:all .18s}
+    .chips input:checked+label{border-color:var(--neon);color:var(--neon);background:rgba(0,245,212,.08);box-shadow:0 0 10px rgba(0,245,212,.1)}
+    .sec{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:.2em;color:var(--neon2);text-transform:uppercase;margin:18px 0 12px;display:flex;align-items:center;gap:10px}
+    .sec:first-child{margin-top:0}
+    .sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(123,97,255,.3),transparent)}
+    .actions{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+    .btn-save{flex:1;min-width:120px;padding:13px;background:linear-gradient(135deg,var(--neon2),var(--neon));border:none;border-radius:10px;color:#fff;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:.14em;cursor:pointer;transition:all .3s}
+    .btn-save:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(123,97,255,.4)}
+    .btn-reset{padding:13px 20px;background:transparent;border:1px solid rgba(255,255,255,.07);border-radius:10px;color:var(--muted);font-family:'Orbitron',monospace;font-size:10px;letter-spacing:.1em;cursor:pointer;transition:all .2s}
+    .btn-reset:hover{border-color:var(--accent);color:var(--accent)}
+    @media(max-width:600px){.row2{grid-template-columns:1fr}.pd-grid{grid-template-columns:1fr 1fr}.main{padding:24px 14px}}
+  </style>
+</head>
+<body>
+<div class="bg-fixed">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+</div>
+<div class="topbar">
+  <div>
+    <div class="logo">RansomShield</div>
+    <div class="ver">v1.0 · SE 2024–25</div>
+  </div>
+  <nav class="topbar-nav">
+    <a href="/dashboard" class="nav-link">⚡ Dashboard</a>
+    <a href="/logs" class="nav-link">📊 Logs</a>
+    <a href="/alerts" class="nav-link" style="position:relative">
+      ⚠ Alerts
+      {% if unread_alerts > 0 %}<span class="badge">{{ unread_alerts }}</span>{% endif %}
+    </a>
+    <a href="/solution" class="nav-link">🛡 Solution</a>
+    <a href="/profile" class="nav-link active">👤 Profile</a>
+    <a href="/settings" class="nav-link">⚙ Settings</a>
+  </nav>
+  <div class="topbar-right">
+    <div class="user-pill"><div class="sdot"></div>{{ user }}</div>
+    <a href="/logout" class="btn-logout">LOGOUT</a>
+  </div>
+</div>
+
+<div class="main">
+  <div class="page-title">👤 Operator Profile</div>
+  <div class="page-sub">Your personal and system details — stored once per account.</div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for cat, msg in messages %}
+      <div class="flash {{ cat }}">{% if cat=='success' %}✅{% else %}⚠{% endif %} {{ msg }}</div>
+    {% endfor %}{% endif %}
+  {% endwith %}
+
+  <!-- PROFILE DISPLAY (shown when profile exists) -->
+  {% if profile %}
+  <div class="profile-display">
+    <div class="pd-head">
+      <div class="pd-avatar">{{ (profile.full_name or user)[0].upper() }}</div>
+      <div class="pd-info">
+        <div class="pd-name">{{ profile.full_name or user }}</div>
+        <div class="pd-roll">{{ profile.roll_no or 'Roll No. not set' }}</div>
+        <div class="pd-branch">{{ profile.branch or '' }}{% if profile.semester %} · {{ profile.semester }}{% endif %}</div>
+      </div>
+    </div>
+    <div class="pd-grid">
+      <div class="pd-field">
+        <div class="pd-label">Email</div>
+        <div class="pd-value {% if not profile.email %}empty{% endif %}">{{ profile.email or 'Not provided' }}</div>
+      </div>
+      <div class="pd-field">
+        <div class="pd-label">Phone</div>
+        <div class="pd-value {% if not profile.phone %}empty{% endif %}">{{ profile.phone or 'Not provided' }}</div>
+      </div>
+      <div class="pd-field">
+        <div class="pd-label">Device Type</div>
+        <div class="pd-value {% if not profile.device_type %}empty{% endif %}">{{ profile.device_type or 'Not specified' }}</div>
+      </div>
+      <div class="pd-field">
+        <div class="pd-label">Operating System</div>
+        <div class="pd-value {% if not profile.os_type %}empty{% endif %}">{{ profile.os_type or 'Not specified' }}</div>
+      </div>
+      <div class="pd-field">
+        <div class="pd-label">Ransomware Affected?</div>
+        <div class="pd-value {% if not profile.affected %}empty{% endif %}">{{ profile.affected or 'Not answered' }}</div>
+      </div>
+      <div class="pd-field">
+        <div class="pd-label">Antivirus</div>
+        <div class="pd-value {% if not profile.antivirus %}empty{% endif %}">{{ profile.antivirus or 'Not specified' }}</div>
+      </div>
+      {% if profile.file_types %}
+      <div class="pd-field">
+        <div class="pd-label">File Types Stored</div>
+        <div class="chip-list">
+          {% for ft in profile.file_types.split(', ') %}
+            {% if ft %}<span class="chip">{{ ft }}</span>{% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% if profile.notes %}
+      <div class="pd-field pd-notes" style="{% if not profile.file_types %}grid-column:1/-1{% endif %}">
+        <div class="pd-label">Notes / Known Threats</div>
+        <div class="pd-value">{{ profile.notes }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- EDIT FORM -->
+  <form action="/save_profile" method="POST">
+    <div class="card">
+      <div class="card-head"><span class="card-icon">🧑</span><div class="card-title">Personal Information</div></div>
+      <div class="card-body">
+        <div class="row2">
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" name="full_name" placeholder="Your full name"
+              value="{{ profile.full_name if profile else '' }}" required/>
+          </div>
+          <div class="field">
+            <label>Roll Number</label>
+            <input type="text" name="roll_no" placeholder="e.g. 22CS045"
+              value="{{ profile.roll_no if profile else '' }}" required/>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="you@college.edu"
+              value="{{ profile.email if profile else '' }}" required/>
+          </div>
+          <div class="field">
+            <label>Phone Number</label>
+            <input type="tel" name="phone" placeholder="+91 XXXXX XXXXX"
+              value="{{ profile.phone if profile else '' }}"/>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Branch</label>
+            <select name="branch">
+              <option value="">Select…</option>
+              {% for b in ["Computer Engineering","Information Technology","Electronics & Telecom","Mechanical","Other"] %}
+              <option {% if profile and profile.branch == b %}selected{% endif %}>{{ b }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label>Semester</label>
+            <select name="semester">
+              <option value="">Select…</option>
+              {% for s in range(1,9) %}
+              <option {% if profile and profile.semester == "Sem "+s|string %}selected{% endif %}>Sem {{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="animation-delay:.07s">
+      <div class="card-head"><span class="card-icon">🖥</span><div class="card-title">System Details</div></div>
+      <div class="card-body">
+        <div class="row2">
+          <div class="field">
+            <label>Device Type</label>
+            <select name="device_type">
+              <option value="">Select…</option>
+              {% for d in ["Personal Laptop","Desktop PC","College Lab System","Server"] %}
+              <option {% if profile and profile.device_type == d %}selected{% endif %}>{{ d }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label>Operating System</label>
+            <select name="os">
+              <option value="">Select…</option>
+              {% for o in ["Windows 10","Windows 11","Ubuntu / Linux","macOS"] %}
+              <option {% if profile and profile.os_type == o %}selected{% endif %}>{{ o }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Ever Ransomware Affected?</label>
+            <select name="affected">
+              <option value="">Select…</option>
+              {% for a in ["Yes","No","Not Sure"] %}
+              <option {% if profile and profile.affected == a %}selected{% endif %}>{{ a }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label>Antivirus Installed</label>
+            <select name="antivirus">
+              <option value="">Select…</option>
+              {% for av in ["Windows Defender","Quick Heal","Kaspersky","Norton","None"] %}
+              <option {% if profile and profile.antivirus == av %}selected{% endif %}>{{ av }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Types of Files You Store</label>
+          <div class="chips">
+            {% set stored = (profile.file_types or '').split(', ') if profile else [] %}
+            <div><input type="checkbox" id="f1" name="files" value="docs" {% if 'docs' in stored %}checked{% endif %}/><label for="f1">Documents</label></div>
+            <div><input type="checkbox" id="f2" name="files" value="media" {% if 'media' in stored %}checked{% endif %}/><label for="f2">Photos / Videos</label></div>
+            <div><input type="checkbox" id="f3" name="files" value="code" {% if 'code' in stored %}checked{% endif %}/><label for="f3">Code / Projects</label></div>
+            <div><input type="checkbox" id="f4" name="files" value="db" {% if 'db' in stored %}checked{% endif %}/><label for="f4">Database</label></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="animation-delay:.14s">
+      <div class="card-head"><span class="card-icon">🔐</span><div class="card-title">Account Settings</div></div>
+      <div class="card-body">
+        <div class="row2">
+          <div class="field">
+            <label>Username</label>
+            <input type="text" name="username" value="{{ user }}" readonly/>
+          </div>
+          <div class="field">
+            <label>Change Password</label>
+            <input type="password" name="password" placeholder="New password (leave blank to keep)"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>Project Notes / Known Threats</label>
+          <textarea name="notes" placeholder="Any known threats, suspicious activity, or details…">{{ profile.notes if profile else '' }}</textarea>
+        </div>
+        <div class="actions">
+          <button class="btn-reset" type="reset">↩ Reset</button>
+          <button class="btn-save" type="submit">💾 Save Profile</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+</body>
+</html>

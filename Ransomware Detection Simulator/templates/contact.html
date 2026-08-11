@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact — RansomShield</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --neon:    #00f5d4;
+      --neon2:   #7b61ff;
+      --accent:  #ff3cac;
+      --warn:    #ffd60a;
+      --bg:      #050d17;
+      --surface: #0c1a2e;
+      --border:  rgba(0,245,212,.12);
+      --border2: rgba(123,97,255,.15);
+      --text:    #e2eaf4;
+      --muted:   #4a6580;
+    }
+
+    *, *::before, *::after { box-sizing:border-box;margin:0;padding:0; }
+    body { min-height:100vh;background:var(--bg);font-family:'Inter',sans-serif;color:var(--text); }
+
+    .bg-fixed { position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden; }
+    .bg-fixed::before {
+      content:'';position:absolute;inset:0;
+      background-image:linear-gradient(rgba(123,97,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(123,97,255,.03) 1px,transparent 1px);
+      background-size:50px 50px;animation:gridDrift 24s linear infinite;
+    }
+    @keyframes gridDrift { to{transform:translate(50px,50px)} }
+    .orb { position:absolute;border-radius:50%;filter:blur(100px);animation:orbFloat var(--dur,14s) ease-in-out infinite alternate; }
+    .orb-1 { width:450px;height:450px;background:var(--neon2);opacity:.18;top:-180px;left:-130px;--dur:14s; }
+    .orb-2 { width:350px;height:350px;background:var(--accent);opacity:.15;bottom:-130px;right:-100px;--dur:11s; }
+    .orb-3 { width:260px;height:260px;background:var(--neon);opacity:.1;top:45%;left:58%;--dur:18s; }
+    @keyframes orbFloat { from{transform:translate(0,0) scale(1)} to{transform:translate(25px,25px) scale(1.06)} }
+
+    /* TOPBAR */
+    .topbar {
+      height:64px;display:flex;align-items:center;justify-content:space-between;
+      padding:0 28px;background:rgba(5,13,23,.85);backdrop-filter:blur(16px);
+      border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;
+    }
+    .back-btn { display:flex;align-items:center;gap:8px;color:var(--neon);text-decoration:none;font-family:'Orbitron',monospace;font-size:10px;letter-spacing:.18em;transition:opacity .2s; }
+    .back-btn:hover { opacity:.65; }
+    .topbar-title { font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:.22em;color:var(--neon); }
+    .topbar-right { color:var(--muted);text-decoration:none;font-family:'Orbitron',monospace;font-size:10px;letter-spacing:.14em;transition:color .2s; }
+    .topbar-right:hover { color:var(--neon); }
+
+    /* HERO */
+    .hero { position:relative;z-index:1;padding:72px 40px 56px;text-align:center;overflow:hidden; }
+    .hero::before {
+      content:'';position:absolute;inset:0;
+      background:radial-gradient(ellipse 60% 55% at 50% 0%,rgba(0,245,212,.07) 0%,transparent 70%);
+      pointer-events:none;
+    }
+    .hero-badge {
+      display:inline-flex;align-items:center;gap:8px;padding:6px 18px;
+      background:rgba(123,97,255,.1);border:1px solid rgba(123,97,255,.25);border-radius:30px;
+      font-family:'Orbitron',monospace;font-size:9px;color:var(--neon2);letter-spacing:.22em;text-transform:uppercase;margin-bottom:24px;
+    }
+    .hero h1 {
+      font-family:'Orbitron',monospace;font-size:48px;font-weight:900;
+      background:linear-gradient(135deg,var(--neon) 0%,#78d8ff 50%,var(--neon2) 100%);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+      letter-spacing:.06em;margin-bottom:16px;
+    }
+    .hero p { font-size:14px;color:#7a9ab5;max-width:480px;margin:0 auto;line-height:1.8; }
+
+    .divider { height:1px;background:linear-gradient(90deg,transparent,var(--border2),var(--border),transparent);margin:0 40px;position:relative;z-index:1; }
+
+    /* MAIN */
+    .main { max-width:880px;margin:0 auto;padding:48px 40px 80px;position:relative;z-index:1; }
+
+    .sec-label {
+      font-family:'Orbitron',monospace;font-size:9px;letter-spacing:.22em;
+      color:var(--neon2);text-transform:uppercase;margin-bottom:20px;
+      display:flex;align-items:center;gap:12px;
+    }
+    .sec-label::after { content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(123,97,255,.3),transparent); }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+    /* INFO CARDS */
+    .info-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:40px; }
+    .info-card {
+      background:rgba(12,26,46,.85);border:1px solid var(--border);border-radius:14px;
+      padding:24px;animation:fadeUp .4s ease both;
+      transition:border-color .25s,box-shadow .25s;
+    }
+    .info-card:hover { border-color:rgba(0,245,212,.25);box-shadow:0 0 24px rgba(0,245,212,.06); }
+    .info-card:nth-child(2) { animation-delay:.07s; }
+    .info-card:nth-child(3) { animation-delay:.14s; }
+    .info-icon { font-size:26px;margin-bottom:14px; }
+    .info-card h4 { font-family:'Orbitron',monospace;font-size:10px;font-weight:700;color:var(--neon);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px; }
+    .info-card p { font-size:13px;color:#7a9ab5;line-height:1.8; }
+    .info-card a { color:var(--neon);text-decoration:none;transition:opacity .2s; }
+    .info-card a:hover { opacity:.7; }
+
+    /* FORM CARD */
+    .form-card {
+      background:rgba(12,26,46,.9);border:1px solid var(--border);border-radius:14px;
+      padding:36px;animation:fadeUp .4s .2s ease both;
+    }
+    .form-card h3 { font-family:'Orbitron',monospace;font-size:16px;font-weight:700;color:var(--text);letter-spacing:.06em;margin-bottom:6px; }
+    .form-card .sub { font-size:13px;color:var(--muted);margin-bottom:32px; }
+
+    /* FLASH */
+    .flash-success {
+      background:rgba(0,255,153,.07);border:1px solid rgba(0,255,153,.22);
+      border-radius:10px;padding:14px 20px;margin-bottom:28px;
+      display:flex;align-items:center;gap:12px;animation:fadeUp .3s ease;
+    }
+    .flash-success span { font-size:13px;color:#00ff99; }
+
+    /* FIELDS */
+    .field-row { display:grid;grid-template-columns:1fr 1fr;gap:18px; }
+    .field { margin-bottom:20px; }
+    .field label {
+      display:block;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;
+      letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-bottom:8px;
+    }
+    .field input,.field select,.field textarea {
+      width:100%;padding:12px 16px;background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.07);border-radius:10px;color:var(--text);
+      font-family:'Inter',sans-serif;font-size:14px;outline:none;
+      transition:border-color .25s,box-shadow .25s;-webkit-appearance:none;appearance:none;
+    }
+    .field input:focus,.field select:focus,.field textarea:focus {
+      border-color:var(--neon2);background:rgba(123,97,255,.04);
+      box-shadow:0 0 0 3px rgba(123,97,255,.1);
+    }
+    .field textarea { resize:vertical;min-height:120px;line-height:1.6; }
+    .field input::placeholder,.field textarea::placeholder { color:rgba(74,101,128,.5); }
+    .field select { cursor:pointer; }
+    .field select option { background:#0c1a2e; }
+
+    /* SUBMIT */
+    .btn-send {
+      width:100%;padding:14px;
+      background:linear-gradient(135deg,var(--neon2) 0%,var(--neon) 100%);
+      border:none;border-radius:10px;color:#fff;
+      font-family:'Orbitron',monospace;font-size:11px;font-weight:700;
+      letter-spacing:.16em;cursor:pointer;transition:all .3s;
+    }
+    .btn-send:hover { transform:translateY(-2px);box-shadow:0 10px 30px rgba(123,97,255,.45); }
+
+    @media (max-width:680px) { .info-grid,.field-row{grid-template-columns:1fr} .hero h1{font-size:30px} .main{padding:32px 16px} }
+  </style>
+</head>
+<body>
+<div class="bg-fixed">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+</div>
+
+<div class="topbar">
+  <a href="/settings" class="back-btn">← SETTINGS</a>
+  <div class="topbar-title">📩 CONTACT</div>
+  <a href="/about" class="topbar-right">ABOUT →</a>
+</div>
+
+<div class="hero">
+  <div class="hero-badge">Support & Feedback</div>
+  <h1>Contact Us</h1>
+  <p>Have an issue, suggestion, or feedback about RansomShield? Reach out to the project team and we'll get back to you.</p>
+</div>
+<div class="divider"></div>
+
+<div class="main">
+  <div class="sec-label">Get In Touch</div>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="info-icon">📧</div>
+      <h4>Email</h4>
+      <p><a href="mailto:ransomshield.support@college.edu">ransomshield.support@college.edu</a></p>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">🏫</div>
+      <h4>Department</h4>
+      <p>Dept. of Computer Engineering<br/>Mini Project Division</p>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">🕐</div>
+      <h4>Response Time</h4>
+      <p>Typically within 1–2 business days during active project cycles.</p>
+    </div>
+  </div>
+
+  <div class="sec-label">Send a Message</div>
+  <div class="form-card">
+    <h3>Message the Team</h3>
+    <p class="sub">Fill out the form below and we'll respond as soon as possible.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for category, message in messages %}
+        <div class="flash-success"><span>✅ &nbsp;{{ message }}</span></div>
+      {% endfor %}{% endif %}
+    {% endwith %}
+
+    <form action="/contact_submit" method="POST">
+      <div class="field-row">
+        <div class="field">
+          <label>Your Name</label>
+          <input type="text" name="contact_name" placeholder="Full name" required/>
+        </div>
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" name="contact_email" placeholder="your@email.com" required/>
+        </div>
+      </div>
+      <div class="field">
+        <label>Subject</label>
+        <select name="contact_subject">
+          <option value="">Select a topic…</option>
+          <option>Bug Report</option>
+          <option>Feature Request</option>
+          <option>General Feedback</option>
+          <option>Academic Enquiry</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Message</label>
+        <textarea name="contact_message" placeholder="Describe your issue, feedback, or question in detail…" required></textarea>
+      </div>
+      <button type="submit" class="btn-send">📨 SEND MESSAGE</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

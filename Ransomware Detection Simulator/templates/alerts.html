@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Alerts — RansomShield</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root{--neon:#00f5d4;--neon2:#7b61ff;--accent:#ff3cac;--warn:#ffd60a;--danger:#ff4b6e;--orange:#ff8c42;--purple:#c084fc;--ok:#00ff99;--bg:#050d17;--border:rgba(0,245,212,.12);--border2:rgba(123,97,255,.15);--text:#e2eaf4;--muted:#4a6580;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100vh;background:var(--bg);font-family:'Inter',sans-serif;color:var(--text)}
+    .bg-fixed{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+    .bg-fixed::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,75,110,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,75,110,.025) 1px,transparent 1px);background-size:50px 50px;animation:gridDrift 24s linear infinite}
+    @keyframes gridDrift{to{transform:translate(50px,50px)}}
+    .orb{position:absolute;border-radius:50%;filter:blur(100px);animation:orbFloat var(--dur,14s) ease-in-out infinite alternate}
+    .orb-1{width:450px;height:450px;background:#ff4b6e;opacity:.12;top:-180px;right:-120px;--dur:13s}
+    .orb-2{width:350px;height:350px;background:var(--neon2);opacity:.15;bottom:-120px;left:-100px;--dur:10s}
+    @keyframes orbFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(25px,25px) scale(1.06)}}
+    .topbar{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(5,13,23,.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,75,110,.15);position:sticky;top:0;z-index:50;gap:12px}
+    .logo{font-family:'Orbitron',monospace;font-size:14px;font-weight:900;background:linear-gradient(135deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .ver{font-family:'Orbitron',monospace;font-size:7px;color:var(--muted);letter-spacing:.15em}
+    .topbar-nav{display:flex;align-items:center;gap:2px;flex:1;justify-content:center;flex-wrap:wrap}
+    .nav-link{padding:7px 11px;border-radius:8px;color:var(--muted);text-decoration:none;font-family:'Orbitron',monospace;font-size:8.5px;letter-spacing:.08em;transition:all .2s;white-space:nowrap}
+    .nav-link:hover{color:var(--neon);background:rgba(0,245,212,.05)}
+    .nav-link.active{color:var(--danger);background:rgba(255,75,110,.08);border:1px solid rgba(255,75,110,.2)}
+    .topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+    .user-pill{display:flex;align-items:center;gap:7px;padding:5px 12px;background:rgba(123,97,255,.1);border:1px solid var(--border2);border-radius:30px;font-family:'Orbitron',monospace;font-size:8.5px;color:var(--neon2)}
+    .sdot{width:6px;height:6px;background:var(--ok);border-radius:50%;box-shadow:0 0 7px var(--ok);animation:blink 1.6s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+    .btn-logout{padding:6px 14px;background:transparent;border:1px solid rgba(255,75,110,.25);border-radius:7px;color:var(--danger);font-family:'Orbitron',monospace;font-size:8.5px;cursor:pointer;transition:all .2s;text-decoration:none}
+    .btn-logout:hover{background:rgba(255,75,110,.1)}
+    .btn-clear{padding:7px 18px;background:rgba(255,75,110,.1);border:1px solid rgba(255,75,110,.3);border-radius:8px;color:var(--danger);font-family:'Orbitron',monospace;font-size:9px;letter-spacing:.1em;cursor:pointer;transition:all .2s}
+    .btn-clear:hover{background:rgba(255,75,110,.22)}
+    .main{max-width:1020px;margin:0 auto;padding:32px 24px 80px;position:relative;z-index:1}
+    .sec-label{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:.22em;color:var(--neon2);text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:12px}
+    .sec-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(123,97,255,.3),transparent)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+    .sc{background:rgba(12,26,46,.88);border-radius:14px;padding:18px 14px;text-align:center;animation:fadeUp .4s ease both;transition:border-color .2s}
+    .sc.danger{border:1px solid rgba(255,75,110,.3)}.sc.warn{border:1px solid rgba(255,170,0,.3)}.sc.purple{border:1px solid rgba(192,132,252,.25)}.sc.info{border:1px solid rgba(0,245,212,.15)}
+    .sc .n{font-family:'Orbitron',monospace;font-size:26px;font-weight:900}
+    .sc .l{font-family:'Orbitron',monospace;font-size:9px;color:var(--muted);margin-top:4px;letter-spacing:.1em}
+    .danger .n{color:var(--danger);text-shadow:0 0 14px rgba(255,75,110,.45)}.warn .n{color:var(--orange)}.purple .n{color:var(--purple)}.info .n{color:var(--neon)}
+    .live-bar{display:flex;align-items:center;gap:10px;padding:10px 18px;background:rgba(0,255,153,.06);border:1px solid rgba(0,255,153,.2);border-radius:10px;margin-bottom:20px;font-family:'Orbitron',monospace;font-size:9px;color:var(--ok);letter-spacing:.08em}
+    .live-dot{width:7px;height:7px;background:var(--ok);border-radius:50%;box-shadow:0 0 7px var(--ok);animation:blink 1.6s infinite}
+    .flash{background:rgba(0,255,153,.07);border:1px solid rgba(0,255,153,.2);border-radius:10px;padding:13px 18px;margin-bottom:22px;font-size:13px;color:var(--ok);animation:fadeUp .3s ease}
+    .charts-row{display:grid;grid-template-columns:280px 1fr;gap:18px;margin-bottom:28px}
+    .cp{background:rgba(12,26,46,.88);border:1px solid var(--border);border-radius:14px;padding:22px;animation:fadeUp .4s .08s ease both}
+    .cp h3{font-family:'Orbitron',monospace;font-size:10px;color:var(--neon);letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px}
+    .cw{height:190px;position:relative}
+    .legend{display:flex;flex-direction:column;gap:7px;margin-top:16px}
+    .li{display:flex;align-items:center;gap:8px;font-size:12px;color:#8ab0cc}
+    .ld{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+    .tl-panel{overflow-y:auto;max-height:260px}
+    .tl-panel::-webkit-scrollbar{width:3px}
+    .tl-panel::-webkit-scrollbar-thumb{background:rgba(0,245,212,.15);border-radius:3px}
+    .tl-item{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+    .tl-item:last-child{border-bottom:none}
+    .tl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+    .tl-dot.encrypted{background:var(--danger);box-shadow:0 0 5px rgba(255,75,110,.5)}
+    .tl-dot.renamed{background:var(--orange);box-shadow:0 0 5px rgba(255,140,66,.5)}
+    .tl-dot.ransom{background:#ff1a3e;box-shadow:0 0 5px rgba(255,26,62,.5)}
+    .tl-name{font-size:12px;color:#8ab0cc;word-break:break-all}
+    .tl-meta{font-size:10px;color:var(--muted);margin-top:2px}
+    .apanel{background:rgba(12,26,46,.88);border:1px solid rgba(255,75,110,.18);border-radius:14px;overflow:hidden;animation:fadeUp .4s .16s ease both}
+    .ah{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:10px;align-items:center;padding:12px 20px;background:rgba(255,75,110,.04);border-bottom:1px solid rgba(255,75,110,.1);font-family:'Orbitron',monospace;font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+    .arow{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:10px;align-items:center;padding:12px 20px;border-bottom:1px solid rgba(255,75,110,.06);transition:background .15s;animation:fadeUp .25s ease both}
+    .arow:last-child{border-bottom:none}.arow:hover{background:rgba(255,75,110,.03)}
+    .ab{padding:3px 9px;border-radius:20px;font-family:'Orbitron',monospace;font-size:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;flex-shrink:0}
+    .b-enc{background:rgba(255,75,110,.15);color:var(--danger);border:1px solid rgba(255,75,110,.3)}
+    .b-ren{background:rgba(255,140,66,.12);color:var(--orange);border:1px solid rgba(255,140,66,.25)}
+    .b-ran{background:rgba(255,0,60,.15);color:#ff1a3e;border:1px solid rgba(255,0,60,.3)}
+    .af{min-width:0}.afn{font-size:12px;color:#8ab0cc;word-break:break-all}.afp{font-size:10px;color:var(--muted);margin-top:2px;word-break:break-all}
+    .ar{font-size:11px;color:#5a7a90;white-space:nowrap}.at{font-size:10px;color:var(--muted);white-space:nowrap}
+    .btn-del{padding:4px 10px;background:transparent;border:1px solid rgba(255,75,110,.2);border-radius:6px;color:var(--danger);font-family:'Orbitron',monospace;font-size:9px;cursor:pointer;transition:all .2s}
+    .btn-del:hover{background:rgba(255,75,110,.15)}
+    .empty-state{text-align:center;padding:56px 20px}
+    .empty-state .ei{font-size:40px;margin-bottom:14px}.empty-state .et{font-family:'Orbitron',monospace;font-size:12px;color:var(--ok);letter-spacing:.14em;margin-bottom:8px}.empty-state .es{font-size:11px;color:var(--muted);line-height:1.8}
+    @media(max-width:700px){.sg{grid-template-columns:1fr 1fr}.charts-row{grid-template-columns:1fr}.ah,.arow{grid-template-columns:auto 1fr auto}.ar,.at{display:none}}
+  </style>
+</head>
+<body>
+<div class="bg-fixed"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+
+
+<div id="pageData"
+  data-enc="{{ by_status.get('encrypted', 0) }}"
+  data-ren="{{ by_status.get('renamed', 0) }}"
+  data-ran="{{ by_status.get('ransom', 0) }}"
+  style="display:none">
+</div>
+
+<div class="topbar">
+  <div><div class="logo">RansomShield</div><div class="ver">v1.0 · SE 2024–25</div></div>
+  <nav class="topbar-nav">
+    <a href="/dashboard" class="nav-link">⚡ Dashboard</a>
+    <a href="/logs"      class="nav-link">📊 Logs</a>
+    <a href="/alerts"    class="nav-link active">⚠ Alerts</a>
+    <a href="/solution"  class="nav-link">🛡 Solution</a>
+    <a href="/profile"   class="nav-link">👤 Profile</a>
+    <a href="/settings"  class="nav-link">⚙ Settings</a>
+  </nav>
+  <div class="topbar-right">
+    {% if alerts %}
+    <form action="/alerts/clear" method="POST" style="display:inline">
+      <button type="submit" class="btn-clear" onclick="return confirm('Clear all alerts?')">🗑 CLEAR ALL</button>
+    </form>
+    {% endif %}
+    <div class="user-pill"><div class="sdot"></div>{{ user }}</div>
+    <a href="/logout" class="btn-logout">LOGOUT</a>
+  </div>
+</div>
+
+<div class="main">
+
+  {% if is_watching %}
+  <div class="live-bar">
+    <div class="live-dot"></div>
+    LIVE SCAN RUNNING — new threats will appear here automatically.
+  </div>
+  {% endif %}
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for _,msg in messages %}
+        <div class="flash">✅ &nbsp;{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="sec-label">Alert Summary</div>
+  <div class="sg">
+    <div class="sc danger">
+      <div class="n">{{ total_alerts }}</div>
+      <div class="l">Total Alerts</div>
+    </div>
+    <div class="sc danger" style="animation-delay:.07s">
+      <div class="n">{{ by_status.get('encrypted', 0) }}</div>
+      <div class="l">Encrypted</div>
+    </div>
+    <div class="sc warn" style="animation-delay:.14s">
+      <div class="n">{{ by_status.get('renamed', 0) }}</div>
+      <div class="l">Renamed</div>
+    </div>
+    <div class="sc purple" style="animation-delay:.21s">
+      <div class="n">{{ by_status.get('ransom', 0) }}</div>
+      <div class="l">Ransom Notes</div>
+    </div>
+  </div>
+
+  {% if alerts %}
+  <div class="sec-label">Threat Breakdown</div>
+  <div class="charts-row">
+    <div class="cp">
+      <h3>By Type</h3>
+      <div class="cw"><canvas id="typeChart"></canvas></div>
+      <div class="legend">
+        <div class="li"><span class="ld" style="background:#ff4b6e"></span>Encrypted — {{ by_status.get('encrypted', 0) }}</div>
+        <div class="li"><span class="ld" style="background:#ff8c42"></span>Renamed — {{ by_status.get('renamed', 0) }}</div>
+        <div class="li"><span class="ld" style="background:#c084fc"></span>Ransom Notes — {{ by_status.get('ransom', 0) }}</div>
+      </div>
+    </div>
+    <div class="cp">
+      <h3>Recent Detections</h3>
+      <div class="tl-panel">
+        {% for a in alerts[:15] %}
+        <div class="tl-item">
+          <div class="tl-dot {{ a.status }}"></div>
+          <div>
+            <div class="tl-name">{{ a.filename }}</div>
+            <div class="tl-meta">{{ a.label }} &nbsp;·&nbsp; {{ a.detected_at.strftime('%d %b %Y %H:%M') if a.detected_at else '—' }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="sec-label">All Detected Threats</div>
+  {% if alerts %}
+  <div class="apanel">
+    <div class="ah">
+      <div>Type</div><div>File</div><div>Reason</div><div>Detected</div><div></div>
+    </div>
+    {% for a in alerts %}
+    <div class="arow">
+      <div><span class="ab b-{{ a.status }}">{{ a.label }}</span></div>
+      <div class="af">
+        <div class="afn">{{ a.filename }}</div>
+        <div class="afp">{{ a.filepath }}</div>
+      </div>
+      <div class="ar">{{ a.reason }}</div>
+      <div class="at">{{ a.detected_at.strftime('%d %b %y %H:%M') if a.detected_at else '—' }}</div>
+      <div>
+        <form action="/alerts/delete/{{ a.id }}" method="POST">
+          <button type="submit" class="btn-del">✕</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="apanel">
+    <div class="empty-state">
+      <div class="ei">✅</div>
+      <div class="et">NO ALERTS</div>
+      <div class="es">All clear — no confirmed threats detected.<br>Threats appear here when the watchdog detects them.</div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var canvas = document.getElementById("typeChart");
+  if (!canvas) { return; }
+
+  /* Read chart values from data attributes — no Jinja inside JS block */
+  var pd  = document.getElementById("pageData");
+  var enc = parseInt(pd.getAttribute("data-enc"), 10) || 0;
+  var ren = parseInt(pd.getAttribute("data-ren"), 10) || 0;
+  var ran = parseInt(pd.getAttribute("data-ran"), 10) || 0;
+
+  if (enc + ren + ran === 0) { return; }
+
+  new Chart(canvas.getContext("2d"), {
+    type: "doughnut",
+    data: {
+      labels: ["Encrypted", "Renamed", "Ransom Notes"],
+      datasets: [{
+        data: [enc, ren, ran],
+        backgroundColor: ["#ff4b6e", "#ff8c42", "#c084fc"],
+        borderColor: ["#050d17", "#050d17", "#050d17"],
+        borderWidth: 3,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "65%",
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: "#0c1a2e",
+          borderColor: "rgba(0,245,212,.2)",
+          borderWidth: 1,
+          titleColor: "#00f5d4",
+          bodyColor: "#e2eaf4",
+          titleFont: { family: "'Orbitron',monospace", size: 11 }
+        }
+      }
+    }
+  });
+}());
+</script>
+</body>
+</html>

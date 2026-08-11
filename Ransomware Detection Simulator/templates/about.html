@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About — RansomShield</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --neon:    #00f5d4;
+      --neon2:   #7b61ff;
+      --accent:  #ff3cac;
+      --warn:    #ffd60a;
+      --bg:      #050d17;
+      --surface: #0c1a2e;
+      --border:  rgba(0,245,212,.13);
+      --border2: rgba(123,97,255,.15);
+      --text:    #e2eaf4;
+      --muted:   #4a6580;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+    }
+    .bg-fixed {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    }
+    .bg-fixed::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,245,212,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,212,.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: gridDrift 24s linear infinite;
+    }
+    @keyframes gridDrift { to { transform: translate(50px, 50px); } }
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(100px);
+      animation: orbFloat var(--dur,14s) ease-in-out infinite alternate;
+    }
+    .orb-1 { width:500px;height:500px;background:var(--neon2);opacity:.18;top:-200px;left:-150px;--dur:14s; }
+    .orb-2 { width:380px;height:380px;background:var(--accent);opacity:.14;bottom:-150px;right:-100px;--dur:11s; }
+    .orb-3 { width:280px;height:280px;background:var(--neon);opacity:.1;top:40%;left:55%;--dur:18s; }
+    @keyframes orbFloat {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(25px,25px) scale(1.06); }
+    }
+    .topbar {
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 28px;
+      background: rgba(5,13,23,.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .back-btn {
+      display: flex; align-items: center; gap: 8px;
+      color: var(--neon); text-decoration: none;
+      font-family: 'Orbitron', monospace; font-size: 10px; letter-spacing: .18em;
+      transition: opacity .2s;
+    }
+    .back-btn:hover { opacity: .65; }
+    .topbar-title {
+      font-family: 'Orbitron', monospace; font-size: 12px; font-weight: 700;
+      letter-spacing: .22em; color: var(--neon);
+    }
+    .topbar-right {
+      display: flex; align-items: center; gap: 8px;
+      color: var(--muted); text-decoration: none;
+      font-family: 'Orbitron', monospace; font-size: 10px; letter-spacing: .14em;
+      transition: color .2s;
+    }
+    .topbar-right:hover { color: var(--neon); }
+    .hero {
+      position: relative; z-index: 1;
+      padding: 72px 40px 56px;
+      text-align: center;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 55% at 50% 0%, rgba(0,245,212,.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 18px;
+      background: rgba(123,97,255,.1);
+      border: 1px solid rgba(123,97,255,.25);
+      border-radius: 30px;
+      font-family: 'Orbitron', monospace; font-size: 9px;
+      color: var(--neon2); letter-spacing: .22em; text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .hero-badge .dot { width:6px;height:6px;background:var(--neon2);border-radius:50%;box-shadow:0 0 6px var(--neon2);animation:blink 1.6s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+    .hero h1 {
+      font-family: 'Orbitron', monospace; font-size: 48px; font-weight: 900;
+      background: linear-gradient(135deg, var(--neon) 0%, #78d8ff 50%, var(--neon2) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      letter-spacing: .06em; text-transform: uppercase; margin-bottom: 16px;
+      text-shadow: none;
+    }
+    .hero p {
+      font-size: 14px; color: #7a9ab5; max-width: 520px; margin: 0 auto; line-height: 1.8;
+    }
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border2), var(--border), transparent);
+      margin: 0 40px;
+      position: relative; z-index: 1;
+    }
+    .main {
+      max-width: 880px; margin: 0 auto; padding: 48px 40px 80px;
+      position: relative; z-index: 1;
+    }
+    .sec-label {
+      font-family: 'Orbitron', monospace; font-size: 9px;
+      letter-spacing: .22em; color: var(--neon2);
+      text-transform: uppercase; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .sec-label::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, rgba(123,97,255,.3), transparent);
+    }
+    .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 36px; }
+    .stat-card {
+      background: rgba(12,26,46,.8);
+      border: 1px solid var(--border2);
+      border-radius: 14px; padding: 22px 16px; text-align: center;
+      transition: border-color .2s, box-shadow .2s;
+      animation: fadeUp .4s ease both;
+    }
+    .stat-card:hover { border-color: rgba(0,245,212,.3); box-shadow: 0 0 24px rgba(0,245,212,.07); }
+    .stat-num {
+      font-family: 'Orbitron', monospace; font-size: 30px; font-weight: 900;
+      background: linear-gradient(135deg, var(--neon), var(--neon2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      text-shadow: none; margin-bottom: 4px;
+    }
+    .stat-lbl { font-family: 'Orbitron', monospace; font-size: 9px; color: var(--muted); letter-spacing: .14em; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+
+    .card {
+      background: rgba(12,26,46,.8);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px;
+      transition: border-color .25s, box-shadow .25s;
+      animation: fadeUp .4s ease both;
+    }
+    .card:hover { border-color: rgba(0,245,212,.22); box-shadow: 0 0 28px rgba(0,245,212,.05); }
+    .card:nth-child(2) { animation-delay:.07s; }
+    .card:nth-child(3) { animation-delay:.14s; }
+    .card:nth-child(4) { animation-delay:.21s; }
+
+    .card-icon { font-size: 28px; margin-bottom: 14px; }
+    .card h4 {
+      font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700;
+      color: var(--neon); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 12px;
+    }
+    .card p { font-size: 13px; color: #7a9ab5; line-height: 1.8; }
+
+    .card-wide {
+      background: rgba(12,26,46,.8);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 28px 32px; margin-bottom: 24px;
+      animation: fadeUp .4s ease both;
+    }
+    .card-wide h4 {
+      font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700;
+      color: var(--neon); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 18px;
+    }
+
+    .detect-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .detect-item {
+      padding: 14px 18px;
+      background: rgba(0,245,212,.03);
+      border: 1px solid rgba(0,245,212,.08);
+      border-radius: 10px;
+      transition: all .2s;
+    }
+    .detect-item:hover { background: rgba(0,245,212,.06); border-color: rgba(0,245,212,.18); }
+    .detect-title { font-family: 'Orbitron', monospace; font-size: 10px; color: var(--neon); letter-spacing:.08em; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .detect-title::before { content:'▸'; }
+    .detect-desc { font-size: 12px; color: #7a9ab5; line-height: 1.7; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .tag {
+      padding: 5px 14px;
+      background: rgba(123,97,255,.08);
+      border: 1px solid rgba(123,97,255,.2);
+      border-radius: 30px;
+      font-family: 'Orbitron', monospace; font-size: 9px;
+      color: var(--neon2); letter-spacing: .1em;
+      transition: all .2s;
+    }
+    .tag:hover { background: rgba(123,97,255,.16); border-color: rgba(123,97,255,.4); }
+
+    .disclaimer {
+      background: rgba(255,214,10,.04);
+      border: 1px solid rgba(255,214,10,.18);
+      border-radius: 14px; padding: 24px 28px;
+    }
+    .disclaimer h4 {
+      font-family: 'Orbitron', monospace; font-size: 10px; font-weight: 700;
+      color: var(--warn); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px;
+    }
+    .disclaimer p { font-size: 13px; color: #8a9aaa; line-height: 1.8; }
+    .disclaimer span { color: var(--warn); font-weight: 600; }
+
+    @media (max-width: 680px) {
+      .grid-2,.detect-grid,.stat-row { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 30px; }
+      .main { padding: 32px 16px; }
+    }
+  </style>
+</head>
+<body>
+<div class="bg-fixed">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+</div>
+
+<div class="topbar">
+  <a href="/settings" class="back-btn">← SETTINGS</a>
+  <div class="topbar-title">ℹ ABOUT</div>
+  <a href="/contact" class="topbar-right">CONTACT →</a>
+</div>
+
+<div class="hero">
+  <div class="hero-badge"><span class="dot"></span>Mini Project · 2024–25</div>
+  <h1>RansomShield</h1>
+  <p>A ransomware detection simulator built for Second Year Engineering students. Simulates real-world ransomware behaviour on local systems using multiple detection methodologies.</p>
+</div>
+<div class="divider"></div>
+
+<div class="main">
+
+  <div class="sec-label">Project Overview</div>
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num">4</div><div class="stat-lbl">Detection Methods</div></div>
+    <div class="stat-card" style="animation-delay:.07s"><div class="stat-num">4</div><div class="stat-lbl">Threat Types</div></div>
+    <div class="stat-card" style="animation-delay:.14s"><div class="stat-num">v1.0</div><div class="stat-lbl">Current Version</div></div>
+    <div class="stat-card" style="animation-delay:.21s"><div class="stat-num">SE2</div><div class="stat-lbl">Target Audience</div></div>
+  </div>
+
+  <div class="sec-label">Project Details</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-icon">🛡</div>
+      <h4>Project Info</h4>
+      <p>RansomShield is a ransomware detection simulator built as a mini project for Second Year Engineering students. It simulates detection of ransomware behaviour on local systems using a combination of static and dynamic analysis techniques.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏗</div>
+      <h4>Version & Build</h4>
+      <p style="font-family:'Courier New',monospace;font-size:13px;line-height:2;">
+        Version: &nbsp;&nbsp;1.0.0<br/>
+        Build: &nbsp;&nbsp;&nbsp;&nbsp;2024–25<br/>
+        Backend: &nbsp;&nbsp;Python Flask + MySQL<br/>
+        Frontend: &nbsp;HTML / CSS / JS<br/>
+        Platform: &nbsp;Cross-platform (Local)
+      </p>
+    </div>
+  </div>
+
+  <div class="sec-label">Detection Methods</div>
+  <div class="card-wide">
+    <h4>How RansomShield Detects Threats</h4>
+    <div class="detect-grid">
+      <div class="detect-item">
+        <div class="detect-title">Signature-Based</div>
+        <div class="detect-desc">Matches files against a known threat signature database to identify previously documented ransomware variants.</div>
+      </div>
+      <div class="detect-item">
+        <div class="detect-title">Heuristic Analysis</div>
+        <div class="detect-desc">Evaluates code patterns and behaviours that resemble ransomware activity, even for unknown variants.</div>
+      </div>
+      <div class="detect-item">
+        <div class="detect-title">Behavioural Analysis</div>
+        <div class="detect-desc">Monitors runtime process behaviour including mass file access, encryption calls, and shadow copy deletion.</div>
+      </div>
+      <div class="detect-item">
+        <div class="detect-title">File Entropy Check</div>
+        <div class="detect-desc">Measures file entropy to detect encrypted or obfuscated payloads — a common ransomware indicator.</div>
+      </div>
+    </div>
+    <div class="tags">
+      <span class="tag">Signature-Based</span>
+      <span class="tag">Heuristic</span>
+      <span class="tag">Behavioural Analysis</span>
+      <span class="tag">File Entropy Check</span>
+    </div>
+  </div>
+
+  <div class="sec-label">Scope & Stack</div>
+  <div class="grid-2" style="margin-bottom:28px">
+    <div class="card">
+      <div class="card-icon">☣</div>
+      <h4>Supported Threats</h4>
+      <div class="tags" style="margin-top:8px">
+        <span class="tag">Ransomware</span>
+        <span class="tag">Malware</span>
+        <span class="tag">Phishing</span>
+        <span class="tag">Trojans</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚙</div>
+      <h4>Tech Stack</h4>
+      <div class="tags" style="margin-top:8px">
+        <span class="tag">Python</span>
+        <span class="tag">Flask</span>
+        <span class="tag">MySQL</span>
+        <span class="tag">HTML5</span>
+        <span class="tag">CSS3</span>
+        <span class="tag">JavaScript</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <h4>⚠ Educational Disclaimer</h4>
+    <p>RansomShield is a <span>simulation tool</span> designed strictly for educational purposes. It does not contain or deploy actual malware. All threat scenarios are simulated in a controlled environment for academic learning and demonstration only.</p>
+  </div>
+
+</div>
+</body>
+</html>

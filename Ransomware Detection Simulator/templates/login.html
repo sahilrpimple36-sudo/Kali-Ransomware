@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — RansomShield</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --neon:#00f5d4;--neon2:#7b61ff;--accent:#ff3cac;
+      --ok:#00ff99;--danger:#ff4b6e;--warn:#ffd60a;
+      --bg:#030a12;--surface:#0a1628;
+      --border:rgba(0,245,212,.12);--border2:rgba(123,97,255,.15);
+      --text:#e2eaf4;--muted:#4a6580;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100vh;background:var(--bg);font-family:'Rajdhani',sans-serif;color:var(--text);display:flex;align-items:center;justify-content:center;overflow:hidden}
+
+    .bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+    .bg-canvas::before{content:'';position:absolute;inset:0;
+      background-image:linear-gradient(rgba(0,245,212,.025) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(0,245,212,.025) 1px,transparent 1px);
+      background-size:60px 60px;animation:gridDrift 30s linear infinite}
+    @keyframes gridDrift{to{transform:translate(60px,60px)}}
+    .orb{position:absolute;border-radius:50%;filter:blur(120px);animation:orbFloat var(--dur,14s) ease-in-out infinite alternate}
+    .orb-1{width:600px;height:600px;background:var(--neon2);opacity:.12;top:-200px;left:-200px;--dur:16s}
+    .orb-2{width:500px;height:500px;background:var(--accent);opacity:.1;bottom:-200px;right:-150px;--dur:12s}
+    .orb-3{width:350px;height:350px;background:var(--neon);opacity:.07;top:40%;left:50%;--dur:20s}
+    @keyframes orbFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,30px) scale(1.08)}}
+
+    .wrapper{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;width:min(960px,96vw);min-height:560px;border-radius:24px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.8),0 0 0 1px rgba(0,245,212,.1);animation:cardIn .7s cubic-bezier(.22,1,.36,1) both}
+    @keyframes cardIn{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+    /* BRAND PANEL */
+    .brand{background:linear-gradient(155deg,#0a1628 0%,#0d1f3c 60%,#071020 100%);border-right:1px solid rgba(0,245,212,.08);padding:56px 48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+    .brand::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%,rgba(123,97,255,.12),transparent 60%)}
+    .brand-logo{display:flex;align-items:center;gap:14px;margin-bottom:40px}
+    .shield-svg{width:56px;height:56px;filter:drop-shadow(0 0 18px rgba(0,245,212,.5));animation:shieldPulse 3s ease-in-out infinite}
+    @keyframes shieldPulse{0%,100%{filter:drop-shadow(0 0 18px rgba(0,245,212,.4))}50%{filter:drop-shadow(0 0 30px rgba(0,245,212,.8))}}
+    .brand-name{font-family:'Orbitron',monospace;font-size:22px;font-weight:900;background:linear-gradient(135deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .brand-ver{font-family:'Orbitron',monospace;font-size:8px;color:var(--muted);letter-spacing:.2em}
+    .brand-tagline{font-size:14px;color:#5a7a90;line-height:1.9;margin-bottom:36px}
+    .brand-tagline strong{color:var(--neon);font-weight:600}
+    .feature-list{display:flex;flex-direction:column;gap:12px}
+    .feat{display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(0,245,212,.04);border:1px solid rgba(0,245,212,.08);border-radius:10px;font-size:13px;color:#7a9ab5;transition:all .2s}
+    .feat:hover{background:rgba(0,245,212,.07);border-color:rgba(0,245,212,.15)}
+    .feat-icon{font-size:16px;flex-shrink:0}
+    .feat strong{color:var(--text);font-weight:600}
+    .brand-footer{font-family:'Orbitron',monospace;font-size:8px;color:var(--muted);letter-spacing:.2em;margin-top:32px}
+
+    /* FORM PANEL */
+    .form-panel{background:#0a1628;padding:56px 48px;display:flex;flex-direction:column;justify-content:center}
+    .form-eyebrow{font-family:'Orbitron',monospace;font-size:9px;color:var(--neon2);letter-spacing:.3em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+    .form-eyebrow::before{content:'';width:24px;height:1px;background:var(--neon2)}
+    .form-title{font-family:'Orbitron',monospace;font-size:26px;font-weight:900;color:var(--text);margin-bottom:8px}
+    .form-sub{font-size:14px;color:var(--muted);margin-bottom:36px}
+
+    .flash-error{background:rgba(255,75,110,.08);border:1px solid rgba(255,75,110,.3);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--danger);margin-bottom:24px;display:flex;align-items:center;gap:8px;animation:shake .4s ease}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+    .field{margin-bottom:20px}
+    .field label{display:block;font-family:'Orbitron',monospace;font-size:9px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+    .input-wrap{position:relative}
+    .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.5;pointer-events:none}
+    .field input{width:100%;padding:13px 14px 13px 42px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:500;outline:none;transition:all .25s}
+    .field input::placeholder{color:rgba(74,101,128,.5)}
+    .field input:focus{border-color:var(--neon);background:rgba(0,245,212,.04);box-shadow:0 0 0 3px rgba(0,245,212,.1)}
+
+    .btn-login{width:100%;padding:15px;background:linear-gradient(135deg,var(--neon2),var(--neon));border:none;border-radius:10px;color:#fff;font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:.16em;cursor:pointer;transition:all .3s;margin-top:8px;position:relative;overflow:hidden}
+    .btn-login::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.2),transparent 60%);opacity:0;transition:opacity .3s}
+    .btn-login:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(123,97,255,.45)}
+    .btn-login:hover::before{opacity:1}
+
+    .sys-status{display:flex;align-items:center;gap:8px;margin-top:20px;padding:10px 14px;background:rgba(0,255,153,.06);border:1px solid rgba(0,255,153,.15);border-radius:8px}
+    .sdot{width:7px;height:7px;background:var(--ok);border-radius:50%;box-shadow:0 0 8px var(--ok);animation:blink 1.6s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+    .sys-txt{font-family:'Orbitron',monospace;font-size:9px;color:var(--muted);letter-spacing:.15em}
+    .sys-txt span{color:var(--ok)}
+
+    .divider{display:flex;align-items:center;gap:12px;margin:24px 0;color:var(--muted);font-size:12px}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.06)}
+
+    .reg-link{text-align:center;font-size:14px;color:var(--muted)}
+    .reg-link a{color:var(--neon);text-decoration:none;font-weight:600;transition:all .2s}
+    .reg-link a:hover{color:var(--neon2);text-shadow:0 0 12px rgba(123,97,255,.5)}
+
+    @media(max-width:640px){.wrapper{grid-template-columns:1fr}.brand{display:none}.form-panel{padding:40px 28px}}
+  </style>
+</head>
+<body>
+<div class="bg-canvas">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+</div>
+<div class="wrapper">
+  <!-- BRAND -->
+  <div class="brand">
+    <div>
+      <div class="brand-logo">
+        <svg class="shield-svg" viewBox="0 0 56 56" fill="none">
+          <defs>
+            <linearGradient id="sg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#00f5d4"/>
+              <stop offset="100%" stop-color="#7b61ff"/>
+            </linearGradient>
+          </defs>
+          <path d="M28 4L8 14v16c0 13 10.5 24.5 20 26 9.5-1.5 20-13 20-26V14L28 4z" fill="rgba(0,245,212,.08)" stroke="url(#sg)" stroke-width="1.5"/>
+          <path d="M19 28l7 7 12-14" stroke="url(#sg)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="28" cy="28" r="22" stroke="url(#sg)" stroke-width=".5" stroke-dasharray="3 3" opacity=".35"/>
+        </svg>
+        <div>
+          <div class="brand-name">RansomShield</div>
+          <div class="brand-ver">DETECTION SIMULATOR · v1.0</div>
+        </div>
+      </div>
+      <div class="brand-tagline">Advanced <strong>ransomware detection</strong> simulator for engineering students. Real-world threat simulation in a controlled environment.</div>
+      <div class="feature-list">
+        <div class="feat"><span class="feat-icon">🔍</span><div><strong>Signature Detection</strong> — Known extension matching</div></div>
+        <div class="feat"><span class="feat-icon">📊</span><div><strong>Entropy Analysis</strong> — Encrypted payload detection</div></div>
+        <div class="feat"><span class="feat-icon">⚡</span><div><strong>Real-Time Watchdog</strong> — Live filesystem monitoring</div></div>
+      </div>
+    </div>
+    <div class="brand-footer">Mini Project · SE Engineering 2024–25</div>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-panel">
+    <div class="form-eyebrow">Secure Gateway</div>
+    <div class="form-title">Welcome Back</div>
+    <div class="form-sub">Sign in to access the detection console</div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for cat, msg in messages %}
+        <div class="flash-error">⚠ {{ msg }}</div>
+      {% endfor %}{% endif %}
+    {% endwith %}
+
+    <form action="/login_check" method="POST">
+      <div class="field">
+        <label>Operator ID</label>
+        <div class="input-wrap">
+          <span class="ico">👤</span>
+          <input type="text" name="username" placeholder="Enter your username" required autocomplete="username"/>
+        </div>
+      </div>
+      <div class="field">
+        <label>Access Key</label>
+        <div class="input-wrap">
+          <span class="ico">🔑</span>
+          <input type="password" name="password" placeholder="Enter your password" required autocomplete="current-password"/>
+        </div>
+      </div>
+      <button type="submit" class="btn-login">⚡ INITIALIZE SESSION</button>
+    </form>
+
+    <div class="sys-status">
+      <div class="sdot"></div>
+      <div class="sys-txt">System <span>ONLINE</span> · All engines operational</div>
+    </div>
+    <div class="divider">or</div>
+    <div class="reg-link">New operator? <a href="/signup">Create account →</a></div>
+  </div>
+</div>
+</body>
+</html>

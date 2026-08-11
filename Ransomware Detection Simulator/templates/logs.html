@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Logs — RansomShield</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root{--neon:#00f5d4;--neon2:#7b61ff;--accent:#ff3cac;--ok:#00ff99;--danger:#ff4b6e;--orange:#ff8c42;--bg:#050d17;--border:rgba(0,245,212,.12);--border2:rgba(123,97,255,.15);--text:#e2eaf4;--muted:#4a6580;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100vh;background:var(--bg);font-family:'Inter',sans-serif;color:var(--text)}
+    .bg-fixed{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+    .bg-fixed::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(0,245,212,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,212,.025) 1px,transparent 1px);background-size:50px 50px;animation:gridDrift 24s linear infinite}
+    @keyframes gridDrift{to{transform:translate(50px,50px)}}
+    .orb{position:absolute;border-radius:50%;filter:blur(100px);animation:orbFloat var(--dur,14s) ease-in-out infinite alternate}
+    .orb-1{width:460px;height:460px;background:var(--neon2);opacity:.15;top:-180px;left:-130px;--dur:14s}
+    .orb-2{width:360px;height:360px;background:var(--accent);opacity:.12;bottom:-130px;right:-100px;--dur:11s}
+    @keyframes orbFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(25px,25px) scale(1.06)}}
+    .topbar{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(5,13,23,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;gap:12px}
+    .logo{font-family:'Orbitron',monospace;font-size:14px;font-weight:900;background:linear-gradient(135deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .ver{font-family:'Orbitron',monospace;font-size:7px;color:var(--muted);letter-spacing:.15em}
+    .topbar-nav{display:flex;align-items:center;gap:2px;flex:1;justify-content:center;flex-wrap:wrap}
+    .nav-link{padding:7px 11px;border-radius:8px;color:var(--muted);text-decoration:none;font-family:'Orbitron',monospace;font-size:8.5px;letter-spacing:.08em;transition:all .2s;position:relative;white-space:nowrap}
+    .nav-link:hover{color:var(--neon);background:rgba(0,245,212,.05)}
+    .nav-link.active{color:var(--neon);background:rgba(0,245,212,.08);border:1px solid rgba(0,245,212,.12)}
+    .badge{position:absolute;top:2px;right:2px;min-width:15px;height:15px;padding:0 3px;background:var(--danger);border-radius:8px;font-size:8px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace}
+    .topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+    .user-pill{display:flex;align-items:center;gap:7px;padding:5px 12px;background:rgba(123,97,255,.1);border:1px solid var(--border2);border-radius:30px;font-family:'Orbitron',monospace;font-size:8.5px;color:var(--neon2)}
+    .sdot{width:6px;height:6px;background:var(--ok);border-radius:50%;box-shadow:0 0 7px var(--ok);animation:blink 1.6s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+    .btn-logout{padding:6px 14px;background:transparent;border:1px solid rgba(255,75,110,.25);border-radius:7px;color:var(--danger);font-family:'Orbitron',monospace;font-size:8.5px;letter-spacing:.08em;cursor:pointer;transition:all .2s;text-decoration:none}
+    .btn-logout:hover{background:rgba(255,75,110,.1)}
+    .main{max-width:1020px;margin:0 auto;padding:32px 24px 80px;position:relative;z-index:1}
+    .sec-label{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:.22em;color:var(--neon2);text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:12px}
+    .sec-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(123,97,255,.3),transparent)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    .ov-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:28px}
+    .ov{background:rgba(12,26,46,.88);border-radius:14px;padding:18px 14px;text-align:center;animation:fadeUp .4s ease both;transition:border-color .2s}
+    .ov.info{border:1px solid rgba(0,245,212,.18)}.ov.danger{border:1px solid rgba(255,75,110,.25)}.ov.warn{border:1px solid rgba(255,140,66,.22)}.ov.safe{border:1px solid rgba(0,255,153,.18)}
+    .ov .n{font-family:'Orbitron',monospace;font-size:26px;font-weight:900}.ov .l{font-family:'Orbitron',monospace;font-size:9px;color:var(--muted);margin-top:4px;letter-spacing:.1em}
+    .ov.info .n{color:var(--neon)}.ov.danger .n{color:var(--danger);text-shadow:0 0 14px rgba(255,75,110,.4)}.ov.warn .n{color:var(--orange)}.ov.safe .n{color:var(--ok)}
+    .live-bar{display:flex;align-items:center;gap:10px;padding:10px 18px;background:rgba(0,255,153,.06);border:1px solid rgba(0,255,153,.2);border-radius:10px;margin-bottom:20px;font-family:'Orbitron',monospace;font-size:9px;color:var(--ok);letter-spacing:.1em}
+    .live-dot{width:7px;height:7px;background:var(--ok);border-radius:50%;box-shadow:0 0 7px var(--ok);animation:blink 1.6s infinite}
+    .charts-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:28px}
+    .cp{background:rgba(12,26,46,.88);border:1px solid var(--border);border-radius:14px;padding:22px;animation:fadeUp .4s .1s ease both}
+    .cp h3{font-family:'Orbitron',monospace;font-size:10px;color:var(--neon);letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px}
+    .cw{position:relative;height:210px;display:flex;align-items:center;justify-content:center}
+    .legend{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+    .li{display:flex;align-items:center;gap:8px;font-size:12px;color:#8ab0cc}
+    .ld{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+    .ce{text-align:center;font-family:'Orbitron',monospace;font-size:11px;color:var(--muted);padding:40px 0;letter-spacing:.1em}
+    .tpanel{background:rgba(12,26,46,.88);border:1px solid var(--border);border-radius:14px;overflow:hidden;animation:fadeUp .4s .2s ease both;margin-bottom:14px}
+    .thead{display:grid;grid-template-columns:2fr 80px 80px 80px 100px 110px;gap:10px;padding:12px 20px;background:rgba(0,245,212,.04);border-bottom:1px solid rgba(0,245,212,.07);font-family:'Orbitron',monospace;font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+    .trow{display:grid;grid-template-columns:2fr 80px 80px 80px 100px 110px;gap:10px;padding:13px 20px;border-bottom:1px solid rgba(255,255,255,.04);transition:background .15s}
+    .trow:last-child{border-bottom:none}.trow:hover{background:rgba(0,245,212,.03)}
+    .trow.live-row{background:rgba(0,255,153,.03);border-left:3px solid rgba(0,255,153,.4)}
+    .trow .path{font-size:12px;color:#8ab0cc;word-break:break-all}
+    .nc{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;text-align:center}
+    .nc.r{color:var(--danger)}.nc.c{color:var(--neon)}.nc.g{color:var(--ok)}
+    .pill{display:inline-block;padding:4px 10px;border-radius:30px;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:.06em}
+    .pill.H{background:rgba(255,75,110,.15);color:var(--danger);border:1px solid rgba(255,75,110,.3)}
+    .pill.M{background:rgba(255,140,66,.12);color:var(--orange);border:1px solid rgba(255,140,66,.25)}
+    .pill.L{background:rgba(0,255,153,.08);color:var(--ok);border:1px solid rgba(0,255,153,.2)}
+    .live-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-family:'Orbitron',monospace;font-size:8px;background:rgba(0,255,153,.1);color:var(--ok);border:1px solid rgba(0,255,153,.3)}
+    .live-pill-dot{width:5px;height:5px;background:var(--ok);border-radius:50%;animation:blink 1.2s infinite}
+    .tc{font-size:11px;color:var(--muted)}
+    .empty-state{text-align:center;padding:52px 20px}
+    .empty-state .ei{font-size:38px;margin-bottom:12px}.empty-state .et{font-family:'Orbitron',monospace;font-size:10px;color:var(--muted);letter-spacing:.14em;margin-bottom:7px}.empty-state .es{font-size:11px;color:rgba(74,101,128,.6);line-height:1.8}
+    @media(max-width:700px){.ov-grid{grid-template-columns:1fr 1fr}.charts-row{grid-template-columns:1fr}.thead,.trow{grid-template-columns:1fr 60px 60px 80px}}
+  </style>
+</head>
+<body>
+<div class="bg-fixed"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+
+<!--
+  All Jinja/Flask numeric values stored as data-* attributes on a hidden element.
+  The <script> block reads from these — zero Jinja inside JS, eliminating VS Code errors.
+-->
+<div id="pageData"
+  data-infected="{{ totals.grand_infected or 0 }}"
+  data-suspicious="{{ totals.grand_suspicious or 0 }}"
+  data-clean="{{ totals.grand_clean or 0 }}"
+  data-total="{{ totals.grand_total or 0 }}"
+  style="display:none">
+</div>
+
+<div class="topbar">
+  <div><div class="logo">RansomShield</div><div class="ver">v1.0 · SE 2024–25</div></div>
+  <nav class="topbar-nav">
+    <a href="/dashboard" class="nav-link">⚡ Dashboard</a>
+    <a href="/logs"      class="nav-link active">📊 Logs</a>
+    <a href="/alerts"    class="nav-link" style="position:relative">⚠ Alerts{% if unread_alerts > 0 %}<span class="badge">{{ unread_alerts }}</span>{% endif %}</a>
+    <a href="/solution"  class="nav-link">🛡 Solution</a>
+    <a href="/profile"   class="nav-link">👤 Profile</a>
+    <a href="/settings"  class="nav-link">⚙ Settings</a>
+  </nav>
+  <div class="topbar-right">
+    <div class="user-pill"><div class="sdot"></div>{{ user }}</div>
+    <a href="/logout" class="btn-logout">LOGOUT</a>
+  </div>
+</div>
+
+<div class="main">
+
+  {% if is_watching %}
+  <div class="live-bar">
+    <div class="live-dot"></div>
+    LIVE SCAN IN PROGRESS — statistics update in real time.
+    <a href="/dashboard" style="color:var(--neon);text-decoration:none;margin-left:6px">Go to Dashboard →</a>
+  </div>
+  {% endif %}
+
+  <div class="sec-label">Overall Statistics</div>
+  <div class="ov-grid">
+    <div class="ov info">
+      <div class="n">{{ totals.total_sessions or 0 }}</div>
+      <div class="l">Sessions</div>
+    </div>
+    <div class="ov info" style="animation-delay:.07s">
+      <div class="n">{{ totals.grand_total or 0 }}</div>
+      <div class="l">Total Files</div>
+    </div>
+    <div class="ov danger" style="animation-delay:.14s">
+      <div class="n">{{ totals.grand_infected or 0 }}</div>
+      <div class="l">Infected</div>
+    </div>
+    <div class="ov warn" style="animation-delay:.21s">
+      <div class="n">{{ totals.grand_suspicious or 0 }}</div>
+      <div class="l">Suspicious</div>
+    </div>
+    <div class="ov safe" style="animation-delay:.28s">
+      <div class="n">{{ totals.grand_clean or 0 }}</div>
+      <div class="l">Clean</div>
+    </div>
+  </div>
+
+  <div class="sec-label">Visual Analysis</div>
+  <div class="charts-row">
+    <div class="cp">
+      <h3>File Status Distribution</h3>
+      {% if totals.grand_total and totals.grand_total > 0 %}
+      <div class="cw"><canvas id="pieChart"></canvas></div>
+      <div class="legend">
+        <div class="li"><span class="ld" style="background:#ff4b6e"></span>Infected — {{ totals.grand_infected or 0 }}</div>
+        <div class="li"><span class="ld" style="background:#ff8c42"></span>Suspicious — {{ totals.grand_suspicious or 0 }}</div>
+        <div class="li"><span class="ld" style="background:#00ff99"></span>Clean — {{ totals.grand_clean or 0 }}</div>
+      </div>
+      {% else %}
+      <div class="ce"><div style="font-size:32px;margin-bottom:10px">📊</div>No scan data yet.</div>
+      {% endif %}
+    </div>
+    <div class="cp">
+      <h3>Threats per Session</h3>
+      {% if scan_logs %}
+      <div class="cw"><canvas id="barChart"></canvas></div>
+      {% else %}
+      <div class="ce"><div style="font-size:32px;margin-bottom:10px">📈</div>No sessions yet.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="sec-label">Scan Session History</div>
+  {% if scan_logs %}
+  <div class="tpanel">
+    <div class="thead">
+      <div>Watched Folder</div>
+      <div style="text-align:center">Total</div>
+      <div style="text-align:center">Infected</div>
+      <div style="text-align:center">Clean</div>
+      <div style="text-align:center">Level</div>
+      <div>Time</div>
+    </div>
+    {% for log in scan_logs %}
+    <div class="trow {% if log.is_live %}live-row{% endif %}">
+      <div class="path">{{ log.watch_path }}
+        {% if log.is_live %}
+        &nbsp;<span class="live-pill"><span class="live-pill-dot"></span>LIVE</span>
+        {% endif %}
+      </div>
+      <div class="nc c">{{ log.total_files }}</div>
+      <div class="nc r">{{ log.infected }}</div>
+      <div class="nc g">{{ log.clean }}</div>
+      <div class="nc">
+        {% if log.threat_level %}
+        <span class="pill {{ log.threat_level[0] }}">{{ log.threat_level }}</span>
+        {% endif %}
+      </div>
+      <div class="tc">{{ log.scanned_at.strftime('%d %b %Y %H:%M') if log.scanned_at else '—' }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="tpanel">
+    <div class="empty-state">
+      <div class="ei">📋</div>
+      <div class="et">NO LOGS YET</div>
+      <div class="es">Scan sessions save here automatically when you start and stop a watchdog.</div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* Read all chart values from data-* attributes — no Jinja inside JS */
+  var pd   = document.getElementById("pageData");
+  var gI   = parseInt(pd.getAttribute("data-infected"),   10) || 0;
+  var gS   = parseInt(pd.getAttribute("data-suspicious"), 10) || 0;
+  var gC   = parseInt(pd.getAttribute("data-clean"),      10) || 0;
+  var gT   = parseInt(pd.getAttribute("data-total"),      10) || 0;
+
+  /* ── PIE CHART ── */
+  var pie = document.getElementById("pieChart");
+  if (pie && gT > 0) {
+    new Chart(pie.getContext("2d"), {
+      type: "doughnut",
+      data: {
+        labels: ["Infected", "Suspicious", "Clean"],
+        datasets: [{
+          data: [gI, gS, gC],
+          backgroundColor: ["#ff4b6e", "#ff8c42", "#00ff99"],
+          borderColor: ["#050d17", "#050d17", "#050d17"],
+          borderWidth: 3,
+          hoverOffset: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "65%",
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#0c1a2e",
+            borderColor: "rgba(0,245,212,.2)",
+            borderWidth: 1,
+            titleColor: "#00f5d4",
+            bodyColor: "#e2eaf4",
+            titleFont: { family: "'Orbitron',monospace", size: 11 }
+          }
+        }
+      }
+    });
+  }
+
+  /* ── BAR CHART — reads data from rendered table rows ── */
+  var bar = document.getElementById("barChart");
+  if (!bar) { return; }
+
+  var rows = document.querySelectorAll(".trow");
+  var data = [];
+  rows.forEach(function (row) {
+    var cells = row.querySelectorAll(".nc");
+    if (cells.length >= 3) {
+      data.push({
+        i:  parseInt(cells[1].textContent, 10) || 0,
+        cl: parseInt(cells[2].textContent, 10) || 0
+      });
+    }
+  });
+
+  var rec = data.slice(0, 8).reverse();
+  if (rec.length === 0) { return; }
+
+  new Chart(bar.getContext("2d"), {
+    type: "bar",
+    data: {
+      labels: rec.map(function (_, i) { return "S" + (i + 1); }),
+      datasets: [
+        {
+          label: "Infected",
+          data: rec.map(function (l) { return l.i; }),
+          backgroundColor: "rgba(255,75,110,.7)",
+          borderColor: "#ff4b6e",
+          borderWidth: 1,
+          borderRadius: 5
+        },
+        {
+          label: "Clean",
+          data: rec.map(function (l) { return l.cl; }),
+          backgroundColor: "rgba(0,255,153,.22)",
+          borderColor: "#00ff99",
+          borderWidth: 1,
+          borderRadius: 5
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: {
+            color: "#8ab0cc",
+            font: { family: "'Orbitron',monospace", size: 9 },
+            boxWidth: 12
+          }
+        },
+        tooltip: {
+          backgroundColor: "#0c1a2e",
+          borderColor: "rgba(0,245,212,.2)",
+          borderWidth: 1,
+          titleColor: "#00f5d4",
+          bodyColor: "#e2eaf4"
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: "#4a6580", font: { family: "'Orbitron',monospace", size: 9 } },
+          grid: { color: "rgba(0,245,212,.04)" }
+        },
+        y: {
+          ticks: { color: "#4a6580", font: { family: "'Orbitron',monospace", size: 9 } },
+          grid: { color: "rgba(0,245,212,.04)" },
+          beginAtZero: true
+        }
+      }
+    }
+  });
+}());
+</script>
+</body>
+</html>

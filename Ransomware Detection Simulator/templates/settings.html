@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Settings — RansomShield</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --neon:    #00f5d4;
+      --neon2:   #7b61ff;
+      --accent:  #ff3cac;
+      --ok:      #00ff99;
+      --danger:  #ff4b6e;
+      --bg:      #050d17;
+      --surface: #0c1a2e;
+      --border:  rgba(0,245,212,.12);
+      --border2: rgba(123,97,255,.14);
+      --text:    #e2eaf4;
+      --muted:   #4a6580;
+    }
+
+    *, *::before, *::after { box-sizing:border-box;margin:0;padding:0; }
+    body { min-height:100vh;background:var(--bg);font-family:'Inter',sans-serif;color:var(--text); }
+
+    .bg-fixed { position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden; }
+    .bg-fixed::before {
+      content:'';position:absolute;inset:0;
+      background-image:linear-gradient(rgba(0,245,212,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,212,.025) 1px,transparent 1px);
+      background-size:50px 50px;animation:gridDrift 24s linear infinite;
+    }
+    @keyframes gridDrift { to{transform:translate(50px,50px)} }
+    .orb { position:absolute;border-radius:50%;filter:blur(100px);animation:orbFloat var(--dur,14s) ease-in-out infinite alternate; }
+    .orb-1 { width:450px;height:450px;background:var(--neon2);opacity:.15;top:-180px;left:-130px;--dur:14s; }
+    .orb-2 { width:360px;height:360px;background:var(--accent);opacity:.12;bottom:-130px;right:-100px;--dur:11s; }
+    .orb-3 { width:260px;height:260px;background:var(--neon);opacity:.09;top:40%;left:58%;--dur:18s; }
+    @keyframes orbFloat { from{transform:translate(0,0) scale(1)} to{transform:translate(25px,25px) scale(1.06)} }
+
+    /* TOPBAR */
+    .topbar {
+      height:64px;display:flex;align-items:center;justify-content:space-between;
+      padding:0 28px;background:rgba(5,13,23,.88);backdrop-filter:blur(16px);
+      border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;
+    }
+    .back-btn { display:flex;align-items:center;gap:8px;color:var(--neon);text-decoration:none;font-family:'Orbitron',monospace;font-size:10px;letter-spacing:.18em;transition:opacity .2s; }
+    .back-btn:hover { opacity:.65; }
+    .topbar-title { font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:.22em;color:var(--neon); }
+
+    /* LAYOUT */
+    .layout { display:grid;grid-template-columns:228px 1fr;min-height:calc(100vh - 64px); }
+
+    /* SIDENAV */
+    .sidenav {
+      background:rgba(4,13,20,.95);border-right:1px solid rgba(255,255,255,.05);
+      padding:24px 0;position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto;
+      position:relative;z-index:1;
+    }
+    .sidenav a {
+      display:flex;align-items:center;gap:10px;padding:13px 22px;
+      color:var(--muted);text-decoration:none;
+      font-family:'Orbitron',monospace;font-size:9px;letter-spacing:.1em;
+      border-left:3px solid transparent;transition:all .2s;
+    }
+    .sidenav a:hover,.sidenav a.active {
+      color:var(--neon);background:rgba(0,245,212,.04);border-left-color:var(--neon);
+    }
+    .sidenav-section {
+      font-family:'Orbitron',monospace;font-size:8px;letter-spacing:.2em;
+      color:rgba(74,101,128,.5);padding:18px 22px 6px;text-transform:uppercase;
+    }
+
+    /* MAIN */
+    .main { padding:32px 36px;max-width:780px;position:relative;z-index:1; }
+
+    /* SECTION */
+    .section {
+      background:rgba(12,26,46,.9);border:1px solid var(--border);border-radius:14px;
+      margin-bottom:24px;overflow:hidden;animation:fadeUp .35s ease both;
+    }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+    .section:hover { border-color:rgba(0,245,212,.18); }
+
+    .section-head {
+      display:flex;align-items:center;gap:12px;padding:18px 24px;
+      border-bottom:1px solid rgba(255,255,255,.05);
+      background:rgba(123,97,255,.04);
+    }
+    .section-head h3 { font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:var(--neon);letter-spacing:.1em; }
+    .section-head span { font-size:18px; }
+    .section-body { padding:20px 24px; }
+
+    /* SETTING ROWS */
+    .setting-row {
+      display:flex;align-items:center;justify-content:space-between;
+      padding:14px 0;border-bottom:1px solid rgba(255,255,255,.04);
+    }
+    .setting-row:last-child { border-bottom:none; }
+    .setting-info { flex:1; }
+    .setting-label { font-size:14px;font-weight:600;color:var(--text); }
+    .setting-desc { font-size:12px;color:var(--muted);margin-top:3px; }
+
+    /* TOGGLE */
+    .switch { position:relative;width:44px;height:24px;flex-shrink:0;margin-left:18px; }
+    .switch input { opacity:0;width:0;height:0; }
+    .slider {
+      position:absolute;inset:0;background:#0d1f2e;border-radius:24px;
+      border:1px solid rgba(255,255,255,.08);cursor:pointer;transition:all .2s;
+    }
+    .slider::before {
+      content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;
+      background:var(--muted);border-radius:50%;transition:all .2s;
+    }
+    .switch input:checked + .slider { background:rgba(0,245,212,.14);border-color:var(--neon); }
+    .switch input:checked + .slider::before { transform:translateX(20px);background:var(--neon);box-shadow:0 0 8px var(--neon); }
+
+    /* SELECT & INPUT */
+    .setting-select,.setting-input {
+      background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+      color:var(--text);font-family:'Inter',sans-serif;font-size:13px;
+      padding:8px 12px;border-radius:8px;outline:none;min-width:155px;
+      transition:border-color .2s;-webkit-appearance:none;appearance:none;cursor:pointer;
+    }
+    .setting-select:focus,.setting-input:focus { border-color:var(--neon2); }
+    .setting-select option { background:#0c1a2e; }
+
+    /* DANGER ROWS */
+    .danger-row {
+      display:flex;align-items:center;justify-content:space-between;
+      padding:14px 0;border-bottom:1px solid rgba(255,75,110,.06);
+    }
+    .danger-row:last-child { border-bottom:none; }
+
+    .btn-danger {
+      padding:8px 20px;background:transparent;border:1px solid rgba(255,75,110,.35);
+      border-radius:8px;color:var(--danger);font-family:'Orbitron',monospace;font-size:9px;
+      letter-spacing:.1em;cursor:pointer;transition:all .2s;
+    }
+    .btn-danger:hover { background:rgba(255,75,110,.12);box-shadow:0 0 14px rgba(255,75,110,.2); }
+
+    .btn-logout {
+      padding:8px 20px;background:transparent;border:1px solid rgba(0,245,212,.28);
+      border-radius:8px;color:var(--neon);font-family:'Orbitron',monospace;font-size:9px;
+      letter-spacing:.1em;cursor:pointer;transition:all .2s;
+    }
+    .btn-logout:hover { background:rgba(0,245,212,.1);box-shadow:0 0 14px rgba(0,245,212,.2); }
+
+    /* SAVE BAR */
+    .save-bar { display:flex;justify-content:flex-end;gap:12px;padding-top:10px; }
+    .btn-save {
+      padding:11px 30px;background:linear-gradient(135deg,var(--neon2),var(--neon));
+      border:none;border-radius:9px;color:#fff;
+      font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:.12em;
+      cursor:pointer;transition:all .2s;
+    }
+    .btn-save:hover { transform:translateY(-2px);box-shadow:0 10px 28px rgba(123,97,255,.4); }
+    .btn-cancel {
+      padding:11px 22px;background:transparent;border:1px solid rgba(255,255,255,.08);
+      border-radius:9px;color:var(--muted);font-family:'Orbitron',monospace;font-size:10px;
+      letter-spacing:.1em;cursor:pointer;transition:all .2s;
+    }
+    .btn-cancel:hover { border-color:var(--danger);color:var(--danger); }
+
+    @media (max-width:680px) {
+      .layout { grid-template-columns:1fr; }
+      .sidenav { display:none; }
+      .main { padding:20px 16px; }
+    }
+  </style>
+</head>
+<body>
+<div class="bg-fixed">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+</div>
+
+<div class="topbar">
+  <a href="/dashboard" class="back-btn">← DASHBOARD</a>
+  <div class="topbar-title">⚙ SETTINGS</div>
+  <div style="width:110px"></div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDENAV -->
+  <nav class="sidenav">
+    <div class="sidenav-section">Simulator</div>
+    <a href="#scan" class="active">🔍 Scan Settings</a>
+    <a href="#alerts">⚠ Alert Config</a>
+    <a href="#quarantine">🛡 Quarantine</a>
+    <a href="#logs">📋 Logs</a>
+    <div class="sidenav-section">Account</div>
+    <a href="#account">👤 Account</a>
+    <a href="#security">🔒 Security</a>
+    <a href="#danger">⛔ Danger Zone</a>
+    <div class="sidenav-section">Info</div>
+    <a href="/about">ℹ About</a>
+    <a href="/contact">📩 Contact</a>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- SCAN SETTINGS -->
+    <div class="section" id="scan">
+      <div class="section-head"><span>🔍</span><h3>Scan Settings</h3></div>
+      <div class="section-body">
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Scan Mode</div><div class="setting-desc">Choose how the simulator scans files</div></div>
+          <select class="setting-select" name="scan_mode"><option>Quick Scan</option><option selected>Full Scan</option><option>Custom Path Scan</option></select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Real-Time Protection</div><div class="setting-desc">Monitor file system changes continuously</div></div>
+          <label class="switch"><input type="checkbox" checked/><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Auto Scan on Startup</div><div class="setting-desc">Run scan automatically when app launches</div></div>
+          <label class="switch"><input type="checkbox"/><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Scheduled Scan</div><div class="setting-desc">Set a daily/weekly auto-scan time</div></div>
+          <select class="setting-select" name="schedule"><option>Disabled</option><option>Daily</option><option selected>Weekly</option></select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">File Types to Monitor</div><div class="setting-desc">Extensions flagged during simulation</div></div>
+          <input class="setting-input" type="text" value=".exe, .bat, .js, .vbs, .dll"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERT CONFIG -->
+    <div class="section" id="alerts">
+      <div class="section-head"><span>⚠</span><h3>Alert Configuration</h3></div>
+      <div class="section-body">
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Alert Sensitivity</div><div class="setting-desc">How aggressively threats are flagged</div></div>
+          <select class="setting-select" name="sensitivity"><option>Low</option><option selected>Medium</option><option>High</option></select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Desktop Notifications</div><div class="setting-desc">Show pop-up alerts on threat detection</div></div>
+          <label class="switch"><input type="checkbox" checked/><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Email Alerts</div><div class="setting-desc">Send alert email on critical detection</div></div>
+          <label class="switch"><input type="checkbox"/><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Alert Sound</div><div class="setting-desc">Play audio on high-risk threat detection</div></div>
+          <label class="switch"><input type="checkbox" checked/><span class="slider"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUARANTINE -->
+    <div class="section" id="quarantine">
+      <div class="section-head"><span>🛡</span><h3>Quarantine Settings</h3></div>
+      <div class="section-body">
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Auto Quarantine Suspicious Files</div><div class="setting-desc">Isolate flagged files without manual approval</div></div>
+          <label class="switch"><input type="checkbox" checked/><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Quarantine Folder Path</div><div class="setting-desc">Where isolated files are stored</div></div>
+          <input class="setting-input" type="text" value="C:/RansomShield/Quarantine"/>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Auto Delete After</div><div class="setting-desc">Remove quarantined files after N days</div></div>
+          <select class="setting-select" name="auto_delete"><option>Never</option><option>7 Days</option><option selected>30 Days</option><option>60 Days</option></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGS -->
+    <div class="section" id="logs">
+      <div class="section-head"><span>📋</span><h3>Log Settings</h3></div>
+      <div class="section-body">
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Enable Activity Logging</div><div class="setting-desc">Record all scan and detection events</div></div>
+          <label class="switch"><input type="checkbox" checked/><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Log Level</div><div class="setting-desc">Amount of detail saved to logs</div></div>
+          <select class="setting-select" name="log_level"><option>Minimal</option><option selected>Standard</option><option>Verbose</option></select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Keep Logs For</div><div class="setting-desc">Auto-clear old log entries</div></div>
+          <select class="setting-select" name="log_retention"><option>7 Days</option><option selected>30 Days</option><option>90 Days</option><option>Forever</option></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACCOUNT -->
+    <div class="section" id="account">
+      <div class="section-head"><span>👤</span><h3>Account Settings</h3></div>
+      <div class="section-body">
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Change Username</div><div class="setting-desc">Update your display name</div></div>
+          <input class="setting-input" type="text" placeholder="New username"/>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Change Password</div><div class="setting-desc">Use a strong password</div></div>
+          <input class="setting-input" type="password" placeholder="New password"/>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Change Email</div><div class="setting-desc">Update notification email address</div></div>
+          <input class="setting-input" type="email" placeholder="New email"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECURITY -->
+    <div class="section" id="security">
+      <div class="section-head"><span>🔒</span><h3>Security</h3></div>
+      <div class="section-body">
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Two-Factor Authentication</div><div class="setting-desc">Require OTP on every login</div></div>
+          <label class="switch"><input type="checkbox"/><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Session Timeout</div><div class="setting-desc">Auto logout after inactivity</div></div>
+          <select class="setting-select" name="session_timeout"><option>15 Minutes</option><option selected>30 Minutes</option><option>1 Hour</option><option>Never</option></select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-label">Login Activity Alerts</div><div class="setting-desc">Get notified on new login from unknown device</div></div>
+          <label class="switch"><input type="checkbox" checked/><span class="slider"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAVE BAR -->
+    <div class="save-bar">
+      <button class="btn-cancel" onclick="window.location.href='/dashboard'">Cancel</button>
+      <button class="btn-save" onclick="saveSettings()">Save Settings</button>
+    </div>
+
+    <!-- DANGER ZONE -->
+    <div class="section" id="danger" style="border-color:rgba(255,75,110,.2);margin-top:36px;animation-delay:.15s">
+      <div class="section-head" style="background:rgba(255,75,110,.04);border-color:rgba(255,75,110,.1)">
+        <span>⛔</span><h3 style="color:var(--danger)">Danger Zone</h3>
+      </div>
+      <div class="section-body">
+        <div class="danger-row">
+          <div class="setting-info"><div class="setting-label">Clear All Logs</div><div class="setting-desc">Permanently delete all activity logs</div></div>
+          <button class="btn-danger">Clear Logs</button>
+        </div>
+        <div class="danger-row">
+          <div class="setting-info"><div class="setting-label">Reset All Settings</div><div class="setting-desc">Restore simulator to default configuration</div></div>
+          <button class="btn-danger">Reset Settings</button>
+        </div>
+        <div class="danger-row">
+          <div class="setting-info"><div class="setting-label">Delete Account</div><div class="setting-desc">Permanently remove your account and all data</div></div>
+          <button class="btn-danger" onclick="confirmDelete()">Delete Account</button>
+        </div>
+        <div class="danger-row">
+          <div class="setting-info"><div class="setting-label">Operator Session</div><div class="setting-desc">Terminate your current session and return to login</div></div>
+          <button class="btn-logout" onclick="window.location.href='/logout'">LOGOUT</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const sections = document.querySelectorAll('.section');
+  const navLinks = document.querySelectorAll('.sidenav a[href^="#"]');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) current = s.id; });
+    navLinks.forEach(a => { a.classList.remove('active'); if (a.getAttribute('href') === '#'+current) a.classList.add('active'); });
+  });
+  function saveSettings() {
+    const btn = document.querySelector('.btn-save');
+    btn.textContent = '✔ Saved!';
+    btn.style.background = 'linear-gradient(135deg,#00ff99,#00f5d4)';
+    setTimeout(() => { btn.textContent = 'Save Settings'; btn.style.background = ''; }, 2000);
+  }
+  function confirmDelete() {
+    if (confirm('Are you sure? This will permanently delete your account and all data.'))
+      window.location.href = '/delete_account';
+  }
+</script>
+</body>
+</html>

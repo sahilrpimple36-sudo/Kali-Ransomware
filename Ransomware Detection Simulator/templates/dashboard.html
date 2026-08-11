@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — RansomShield</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <style>
+    :root{--neon:#00f5d4;--neon2:#7b61ff;--accent:#ff3cac;--ok:#00ff99;--danger:#ff4b6e;--warn:#ffd60a;--orange:#ff8c42;--bg:#030a12;--surface:#0a1628;--border:rgba(0,245,212,.1);--border2:rgba(123,97,255,.14);--text:#e2eaf4;--muted:#4a6580;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100vh;background:var(--bg);font-family:'Rajdhani',sans-serif;color:var(--text)}
+    .bg-fixed{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+    .bg-fixed::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(0,245,212,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,212,.02) 1px,transparent 1px);background-size:60px 60px;animation:gridDrift 30s linear infinite}
+    @keyframes gridDrift{to{transform:translate(60px,60px)}}
+    .orb{position:absolute;border-radius:50%;filter:blur(120px);animation:orbFloat var(--dur,14s) ease-in-out infinite alternate}
+    .orb-1{width:600px;height:600px;background:var(--neon2);opacity:.1;top:-200px;left:-200px;--dur:16s}
+    .orb-2{width:500px;height:500px;background:var(--accent);opacity:.08;bottom:-200px;right:-150px;--dur:12s}
+    .orb-3{width:350px;height:350px;background:var(--neon);opacity:.06;top:40%;left:55%;--dur:20s}
+    @keyframes orbFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,30px) scale(1.08)}}
+
+    /* TOPBAR */
+    .topbar{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(3,10,18,.94);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;gap:12px}
+    .logo{font-family:'Orbitron',monospace;font-size:15px;font-weight:900;background:linear-gradient(135deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .ver{font-family:'Orbitron',monospace;font-size:7px;color:var(--muted);letter-spacing:.15em}
+    .topbar-nav{display:flex;align-items:center;gap:2px;flex:1;justify-content:center;flex-wrap:wrap}
+    .nav-link{padding:7px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-family:'Orbitron',monospace;font-size:8.5px;letter-spacing:.08em;transition:all .2s;position:relative;white-space:nowrap}
+    .nav-link:hover{color:var(--neon);background:rgba(0,245,212,.06)}
+    .nav-link.active{color:var(--neon);background:rgba(0,245,212,.09);border:1px solid rgba(0,245,212,.15)}
+    .badge{position:absolute;top:2px;right:2px;min-width:15px;height:15px;padding:0 3px;background:var(--danger);border-radius:8px;font-size:8px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;animation:badgePop .3s ease}
+    @keyframes badgePop{from{transform:scale(0)}to{transform:scale(1)}}
+    .topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+    .user-pill{display:flex;align-items:center;gap:7px;padding:5px 12px;background:rgba(123,97,255,.1);border:1px solid var(--border2);border-radius:30px;font-family:'Orbitron',monospace;font-size:8.5px;color:var(--neon2)}
+    .sdot{width:6px;height:6px;background:var(--ok);border-radius:50%;box-shadow:0 0 7px var(--ok);animation:blink 1.6s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+    .watch-pill{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-family:'Orbitron',monospace;font-size:8px;letter-spacing:.08em}
+    .watch-pill.on{background:rgba(0,255,153,.08);border:1px solid rgba(0,255,153,.22);color:var(--ok)}
+    .watch-pill.off{background:rgba(74,101,128,.08);border:1px solid rgba(74,101,128,.18);color:var(--muted)}
+    .btn-logout{padding:6px 14px;background:transparent;border:1px solid rgba(255,75,110,.25);border-radius:7px;color:var(--danger);font-family:'Orbitron',monospace;font-size:8.5px;letter-spacing:.08em;cursor:pointer;transition:all .2s;text-decoration:none}
+    .btn-logout:hover{background:rgba(255,75,110,.1)}
+
+    /* MAIN */
+    .main{max-width:1060px;margin:0 auto;padding:28px 24px 80px;position:relative;z-index:1}
+    .sec-label{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:.22em;color:var(--neon2);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+    .sec-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(123,97,255,.3),transparent)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+    /* SCAN BANNER */
+    .scan-banner{display:none;padding:18px 26px;border-radius:14px;margin-bottom:24px;animation:fadeUp .4s ease both}
+    .scan-banner.ok{background:linear-gradient(135deg,rgba(0,255,153,.07),rgba(0,245,212,.04));border:1px solid rgba(0,255,153,.2)}
+    .scan-banner.warn{background:linear-gradient(135deg,rgba(255,75,110,.1),rgba(255,140,66,.05));border:1px solid rgba(255,75,110,.28)}
+    .sb-inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+    .sb-left{display:flex;align-items:center;gap:16px}
+    .sb-icon{font-size:32px}
+    .sb-title{font-family:'Orbitron',monospace;font-size:13px;font-weight:700}
+    .sb-sub{font-size:13px;color:var(--muted);margin-top:3px}
+    .scan-banner.ok .sb-title{color:var(--ok)}
+    .scan-banner.warn .sb-title{color:var(--danger)}
+    .sb-btns{display:flex;gap:8px;flex-wrap:wrap}
+    .btn-sol{padding:9px 20px;background:linear-gradient(135deg,var(--neon2),var(--neon));border:none;border-radius:9px;color:#fff;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:.1em;cursor:pointer;text-decoration:none;transition:all .25s}
+    .btn-sol:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(123,97,255,.4)}
+    .btn-alr{padding:9px 16px;background:rgba(255,75,110,.1);border:1px solid rgba(255,75,110,.3);border-radius:9px;color:var(--danger);font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:.1em;text-decoration:none;transition:all .2s}
+    .btn-alr:hover{background:rgba(255,75,110,.2)}
+
+    /* WATCHDOG PANEL */
+    .wd-panel{background:rgba(10,22,40,.96);border:1px solid var(--border);border-radius:16px;padding:26px 30px;margin-bottom:26px;animation:fadeUp .4s ease both}
+    .wd-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+    .wd-title{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:var(--neon)}
+    .wd-state{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:30px;font-family:'Orbitron',monospace;font-size:9px;letter-spacing:.1em;transition:all .3s}
+    .wd-state.idle{background:rgba(74,101,128,.1);border:1px solid rgba(74,101,128,.2);color:var(--muted)}
+    .wd-state.scanning{background:rgba(0,245,212,.08);border:1px solid rgba(0,245,212,.22);color:var(--neon)}
+    .wd-state.watching{background:rgba(0,255,153,.07);border:1px solid rgba(0,255,153,.22);color:var(--ok)}
+    .wd-state.error{background:rgba(255,75,110,.1);border:1px solid rgba(255,75,110,.28);color:var(--danger)}
+    .input-row{display:flex;gap:10px;margin-bottom:16px}
+    .path-input{flex:1;padding:13px 16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:500;outline:none;transition:all .25s}
+    .path-input:focus{border-color:var(--neon2);background:rgba(123,97,255,.04);box-shadow:0 0 0 3px rgba(123,97,255,.1)}
+    .path-input::placeholder{color:rgba(74,101,128,.5)}
+    .btn-start{padding:13px 26px;background:linear-gradient(135deg,var(--neon2),var(--neon));border:none;border-radius:10px;color:#fff;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:.12em;cursor:pointer;transition:all .25s;white-space:nowrap}
+    .btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(123,97,255,.4)}
+    .btn-stop{padding:13px 22px;background:rgba(255,75,110,.1);border:1px solid rgba(255,75,110,.3);border-radius:10px;color:var(--danger);font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:.12em;cursor:pointer;transition:all .2s;white-space:nowrap}
+    .btn-stop:hover{background:rgba(255,75,110,.2)}
+    .err-msg{display:none;padding:10px 14px;background:rgba(255,75,110,.08);border:1px solid rgba(255,75,110,.25);border-radius:8px;font-size:13px;color:var(--danger);margin-bottom:12px}
+
+    /* PROGRESS */
+    .prog-wrap{display:none;margin-bottom:14px}
+    .prog-head{display:flex;justify-content:space-between;margin-bottom:7px}
+    .prog-lbl{font-family:'Orbitron',monospace;font-size:10px;color:var(--neon);letter-spacing:.1em}
+    .prog-pct{font-family:'Orbitron',monospace;font-size:10px;color:var(--muted)}
+    .prog-track{height:5px;background:rgba(255,255,255,.05);border-radius:6px;overflow:hidden}
+    .prog-fill{height:100%;background:linear-gradient(90deg,var(--neon2),var(--neon));border-radius:6px;transition:width .25s ease;width:0%}
+    .prog-stats{display:flex;gap:18px;margin-top:8px;flex-wrap:wrap}
+    .ps{font-size:13px;color:var(--muted)}.ps span{color:var(--neon);font-weight:600}.ps.d span{color:var(--danger)}
+
+    /* STAT CARDS */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
+    .sc{background:rgba(10,22,40,.96);border-radius:14px;padding:18px 14px;text-align:center;animation:fadeUp .4s ease both;transition:border-color .2s}
+    .sc.c0{border:1px solid rgba(0,245,212,.15)}.sc.c1{border:1px solid rgba(255,75,110,.22)}.sc.c2{border:1px solid rgba(0,255,153,.15)}.sc.c3{border:1px solid rgba(255,214,10,.18)}
+    .sc .n{font-family:'Orbitron',monospace;font-size:28px;font-weight:900;transition:all .3s}
+    .sc .l{font-family:'Orbitron',monospace;font-size:9px;color:var(--muted);margin-top:4px;letter-spacing:.1em}
+    .sc .m{font-size:12px;color:var(--muted);margin-top:3px}
+    .sc.c0 .n{color:var(--neon)}.sc.c1 .n{color:var(--danger);text-shadow:0 0 14px rgba(255,75,110,.4)}.sc.c2 .n{color:var(--ok)}.sc.c3 .n{color:var(--warn)}
+
+    /* RESULTS */
+    .res-panel{background:rgba(10,22,40,.96);border:1px solid var(--border);border-radius:14px;overflow:hidden;animation:fadeUp .4s .12s ease both}
+    .res-head{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:rgba(0,245,212,.03);border-bottom:1px solid rgba(0,245,212,.06);flex-wrap:wrap;gap:8px}
+    .res-title{font-family:'Orbitron',monospace;font-size:10px;color:var(--neon);letter-spacing:.1em}
+    .res-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .btn-sm{padding:5px 12px;background:transparent;border:1px solid var(--border2);border-radius:7px;color:var(--neon2);font-family:'Orbitron',monospace;font-size:8px;letter-spacing:.08em;cursor:pointer;transition:all .2s;text-decoration:none}
+    .btn-sm:hover{background:rgba(123,97,255,.1)}
+    .btn-sol-sm{padding:5px 12px;background:rgba(0,245,212,.07);border:1px solid rgba(0,245,212,.2);border-radius:7px;color:var(--neon);font-family:'Orbitron',monospace;font-size:8px;letter-spacing:.08em;text-decoration:none;transition:all .2s;display:none}
+    .btn-sol-sm:hover{background:rgba(0,245,212,.14)}
+    .res-body{max-height:380px;overflow-y:auto}
+    .res-body::-webkit-scrollbar{width:3px}
+    .res-body::-webkit-scrollbar-thumb{background:rgba(0,245,212,.15);border-radius:3px}
+    .rrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:11px 20px;border-bottom:1px solid rgba(255,255,255,.04);animation:slideIn .2s ease both}
+    @keyframes slideIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+    .rrow:last-child{border-bottom:none}.rrow:hover{background:rgba(0,245,212,.02)}
+    .rbadge{padding:3px 9px;border-radius:20px;font-family:'Orbitron',monospace;font-size:8px;font-weight:700;letter-spacing:.05em;white-space:nowrap}
+    .b-enc{background:rgba(255,75,110,.15);color:var(--danger);border:1px solid rgba(255,75,110,.3)}
+    .b-ren{background:rgba(255,140,66,.12);color:var(--orange);border:1px solid rgba(255,140,66,.25)}
+    .r-file{min-width:0}
+    .r-name{font-size:13px;color:#8ab0cc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .r-path{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+    .r-rsn{font-size:11px;color:#4a6580;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+    .r-evt{font-family:'Orbitron',monospace;font-size:8px;color:var(--muted);padding:2px 7px;border:1px solid rgba(255,255,255,.06);border-radius:5px;white-space:nowrap}
+    .empty-state{text-align:center;padding:50px 20px}
+    .empty-state .ei{font-size:38px;margin-bottom:12px}
+    .empty-state .et{font-family:'Orbitron',monospace;font-size:10px;color:var(--muted);letter-spacing:.14em;margin-bottom:7px}
+    .empty-state .es{font-size:12px;color:rgba(74,101,128,.6);line-height:1.8}
+
+    /* TICKER */
+    .ticker{display:none;position:fixed;bottom:22px;right:22px;z-index:100;background:rgba(10,22,40,.99);border:1px solid rgba(255,75,110,.4);border-radius:14px;padding:14px 18px;max-width:300px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:tickIn .3s ease both}
+    @keyframes tickIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+    .tk-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .tk-title{font-family:'Orbitron',monospace;font-size:9px;color:var(--danger);letter-spacing:.1em}
+    .tk-x{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0}
+    .tk-file{font-size:13px;color:#8ab0cc;word-break:break-all;margin-bottom:3px}
+    .tk-rsn{font-size:11px;color:var(--muted)}
+
+    @media(max-width:760px){.stats-row{grid-template-columns:1fr 1fr}.input-row{flex-direction:column}.rrow{grid-template-columns:auto 1fr}.r-rsn,.r-evt{display:none}}
+  </style>
+</head>
+<body>
+<div class="bg-fixed">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+</div>
+
+<div id="pageData"
+  data-user="{{ user }}"
+  data-watching="{{ 'true' if is_watching else 'false' }}"
+  data-live-path="{{ live_stats.path or '' }}"
+  data-live-total="{{ live_stats.total }}"
+  data-live-infected="{{ live_stats.infected }}"
+  data-live-clean="{{ live_stats.clean }}"
+  data-unread="{{ unread_alerts }}"
+  style="display:none"></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div>
+    <div class="logo">RansomShield</div>
+    <div class="ver">v1.0 · SE 2024–25</div>
+  </div>
+  <nav class="topbar-nav">
+    <a href="/dashboard" class="nav-link active">⚡ Dashboard</a>
+    <a href="/logs" class="nav-link">📊 Logs</a>
+    <a href="/alerts" class="nav-link" id="navAlerts" style="position:relative">
+      ⚠ Alerts
+      {% if unread_alerts > 0 %}<span class="badge" id="alertBadge">{{ unread_alerts }}</span>
+      {% else %}<span class="badge" id="alertBadge" style="display:none">0</span>{% endif %}
+    </a>
+    <a href="/solution" class="nav-link">🛡 Solution</a>
+    <a href="/profile" class="nav-link">👤 Profile</a>
+    <a href="/settings" class="nav-link">⚙ Settings</a>
+  </nav>
+  <div class="topbar-right">
+    <div class="watch-pill {% if is_watching %}on{% else %}off{% endif %}" id="watchPill">
+      <span>{% if is_watching %}◎{% else %}●{% endif %}</span>
+      {% if is_watching %}LIVE{% else %}IDLE{% endif %}
+    </div>
+    <div class="user-pill"><div class="sdot"></div>{{ user }}</div>
+    <a href="/logout" class="btn-logout">LOGOUT</a>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="scan-banner" id="scanBanner">
+    <div class="sb-inner">
+      <div class="sb-left">
+        <div class="sb-icon" id="sbIcon">✅</div>
+        <div>
+          <div class="sb-title" id="sbTitle">SCAN COMPLETE</div>
+          <div class="sb-sub" id="sbSub">All clear.</div>
+        </div>
+      </div>
+      <div class="sb-btns" id="sbBtns">
+        <a href="/solution" class="btn-sol">🛡 View Solution</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-label">Watchdog Engine</div>
+  <div class="wd-panel">
+    <div class="wd-top">
+      <div class="wd-title">🔍 File System Monitor</div>
+      <div class="wd-state idle" id="wdState">● &nbsp;IDLE</div>
+    </div>
+    <div class="err-msg" id="errMsg"></div>
+    <div class="input-row">
+      <input class="path-input" id="watchPath" type="text"
+        placeholder="Enter folder path — e.g. C:\Users\You\Documents  or  /home/user/docs"
+        autocomplete="off"/>
+      <button class="btn-start" id="btnStart" onclick="startWatch()">⚡ START SCAN</button>
+      <button class="btn-stop" id="btnStop" onclick="stopWatch()" style="display:none">⏹ STOP</button>
+    </div>
+    <div class="prog-wrap" id="progWrap">
+      <div class="prog-head">
+        <span class="prog-lbl" id="progLbl">INITIALISING…</span>
+        <span class="prog-pct" id="progPct">0%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+      <div class="prog-stats">
+        <div class="ps">Scanned: <span id="psScanned">0</span></div>
+        <div class="ps">Total: <span id="psTotal">0</span></div>
+        <div class="ps d">Threats: <span id="psThreats">0</span></div>
+        <div class="ps">Clean: <span id="psClean">0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-label">Live Statistics</div>
+  <div class="stats-row">
+    <div class="sc c0">
+      <div class="n" id="statTotal">{{ live_stats.total }}</div>
+      <div class="l">Files Scanned</div>
+      <div class="m" id="statPath">{{ live_stats.path or '—' }}</div>
+    </div>
+    <div class="sc c1" style="animation-delay:.07s">
+      <div class="n" id="statInfected">{{ live_stats.infected }}</div>
+      <div class="l">Threats Found</div>
+      <div class="m">Encrypted / Renamed</div>
+    </div>
+    <div class="sc c2" style="animation-delay:.14s">
+      <div class="n" id="statClean">{{ live_stats.clean }}</div>
+      <div class="l">Clean Files</div>
+      <div class="m">No threat detected</div>
+    </div>
+    <div class="sc c3" style="animation-delay:.21s">
+      <div class="n" id="statAlerts">{{ unread_alerts }}</div>
+      <div class="l">Unread Alerts</div>
+      <div class="m"><a href="/alerts" style="color:var(--warn);text-decoration:none">View all →</a></div>
+    </div>
+  </div>
+
+  <div class="sec-label">Threat Results — Current Scan</div>
+  <div class="res-panel">
+    <div class="res-head">
+      <div class="res-title">Detected Threats Only</div>
+      <div class="res-acts">
+        <button class="btn-sm" onclick="clearResults()">Clear</button>
+        <a href="/solution" class="btn-sol-sm" id="btnSolLink">🛡 Solution</a>
+        <a href="/alerts" class="btn-sm">All Alerts →</a>
+      </div>
+    </div>
+    <div class="res-body" id="resBody">
+      <div class="empty-state">
+        <div class="ei">🔍</div>
+        <div class="et">NO THREATS YET</div>
+        <div class="es">Enter a folder path and press Start Scan.<br>Only threats will appear here.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ticker" id="ticker">
+  <div class="tk-head">
+    <div class="tk-title">⚠ THREAT DETECTED</div>
+    <button class="tk-x" onclick="closeTicker()">✕</button>
+  </div>
+  <div class="tk-file" id="tkFile">—</div>
+  <div class="tk-rsn" id="tkRsn">—</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var pd=document.getElementById("pageData");
+var CURRENT_USER=pd.getAttribute("data-user");
+var IS_WATCHING=pd.getAttribute("data-watching")==="true";
+var LIVE_PATH=pd.getAttribute("data-live-path");
+
+var socket=io();
+var tickTimer=null;
+var resultCount=0;
+
+socket.on("connect",function(){socket.emit("join",{username:CURRENT_USER})});
+
+socket.on("live_stats",function(d){
+  setNum("statTotal",d.total);setNum("statInfected",d.infected);setNum("statClean",d.clean);
+  if(d.path)document.getElementById("statPath").textContent=d.path;
+  if(d.watching){setWd("watching","◎ &nbsp;LIVE WATCHING");document.getElementById("watchPath").value=d.path||"";document.getElementById("btnStart").style.display="none";document.getElementById("btnStop").style.display="";showProg(false);updateWatchPill(true)}
+});
+
+socket.on("watch_started",function(d){
+  resultCount=0;
+  clearResultsBody("SCAN IN PROGRESS…","Threats will appear here as they are detected.");
+  document.getElementById("resBody").innerHTML='<div class="empty-state"><div class="ei">⏳</div><div class="et">SCANNING…</div><div class="es">Threats will appear here in real time.</div></div>';
+  setWd("scanning","◉ &nbsp;SCANNING…");showProg(true);
+  document.getElementById("btnStart").style.display="none";document.getElementById("btnStop").style.display="";
+  document.getElementById("errMsg").style.display="none";document.getElementById("scanBanner").style.display="none";
+  document.getElementById("statPath").textContent=d.path||"—";
+  document.getElementById("btnSolLink").style.display="none";updateWatchPill(true)
+});
+
+socket.on("watch_error",function(d){showErr(d.message);setWd("error","⊗ &nbsp;ERROR");resetBtns();updateWatchPill(false)});
+
+socket.on("scan_progress",function(d){
+  var total=d.total||0,sc=d.scanned||0,pct=total>0?Math.round(sc/total*100):0;
+  document.getElementById("progFill").style.width=pct+"%";
+  document.getElementById("progPct").textContent=pct+"%";
+  document.getElementById("psScanned").textContent=sc;
+  document.getElementById("psTotal").textContent=total;
+  document.getElementById("psThreats").textContent=d.infected||0;
+  document.getElementById("psClean").textContent=d.clean||0;
+  document.getElementById("progLbl").textContent=d.phase==="counting"?"COUNTING FILES…":d.phase==="done"?"SCAN COMPLETE":"SCANNING FILES…";
+  setNum("statTotal",sc);setNum("statInfected",d.infected||0);setNum("statClean",d.clean||0)
+});
+
+socket.on("initial_scan_done",function(d){
+  setWd("watching","◎ &nbsp;LIVE WATCHING");
+  document.getElementById("progFill").style.width="100%";document.getElementById("progPct").textContent="100%";document.getElementById("progLbl").textContent="SCAN COMPLETE ✓";
+  setNum("statTotal",d.total);setNum("statInfected",d.infected);setNum("statClean",d.clean);
+  var banner=document.getElementById("scanBanner");
+  if(d.infected>0){
+    banner.className="scan-banner warn";document.getElementById("sbIcon").textContent="🚨";
+    document.getElementById("sbTitle").textContent="THREATS DETECTED!";
+    document.getElementById("sbSub").textContent=d.infected+" threat(s) found in "+d.total+" files scanned.";
+    document.getElementById("sbBtns").innerHTML='<a href="/solution" class="btn-sol">🛡 Solution</a><a href="/alerts" class="btn-alr">⚠ Alerts</a>';
+    document.getElementById("btnSolLink").style.display=""
+  }else{
+    banner.className="scan-banner ok";document.getElementById("sbIcon").textContent="✅";
+    document.getElementById("sbTitle").textContent="ALL CLEAR";
+    document.getElementById("sbSub").textContent=d.total+" file(s) scanned — no threats found.";
+    document.getElementById("sbBtns").innerHTML='<a href="/solution" class="btn-sol">🛡 View Report</a>'
+  }
+  banner.style.display=""
+});
+
+socket.on("scan_result",function(d){if(d.status!=="clean"){addRow(d);if(d.is_new)showTicker(d)}});
+
+socket.on("alert_count",function(d){
+  var n=d.count||0,badge=document.getElementById("alertBadge");
+  setNum("statAlerts",n);
+  if(badge){badge.textContent=n;badge.style.display=n>0?"":"none"}
+});
+
+socket.on("watch_stopped",function(){setWd("idle","● &nbsp;IDLE");showProg(false);resetBtns();updateWatchPill(false)});
+
+function startWatch(){var p=document.getElementById("watchPath").value.trim();if(!p){showErr("Please enter a folder path.");return}document.getElementById("errMsg").style.display="none";socket.emit("start_watch",{path:p})}
+function stopWatch(){socket.emit("stop_watch")}
+
+function setWd(type,html){var el=document.getElementById("wdState");el.className="wd-state "+type;el.innerHTML=html}
+function showProg(on){document.getElementById("progWrap").style.display=on?"":"none";if(!on){document.getElementById("progFill").style.width="0%";document.getElementById("progPct").textContent="0%"}}
+function resetBtns(){document.getElementById("btnStart").style.display="";document.getElementById("btnStop").style.display="none"}
+function showErr(msg){var el=document.getElementById("errMsg");el.textContent="⚠ "+msg;el.style.display=""}
+function updateWatchPill(on){var p=document.getElementById("watchPill");p.className="watch-pill "+(on?"on":"off");p.innerHTML="<span>"+(on?"◎":"●")+"</span> "+(on?"LIVE":"IDLE")}
+function setNum(id,n){var el=document.getElementById(id);if(el)el.textContent=n}
+function clearResults(){resultCount=0;document.getElementById("btnSolLink").style.display="none";clearResultsBody("NO THREATS YET","Enter a folder path and press Start Scan.<br>Only threats will appear here.")}
+function clearResultsBody(title,sub){document.getElementById("resBody").innerHTML='<div class="empty-state"><div class="ei">🔍</div><div class="et">'+title+'</div><div class="es">'+sub+'</div></div>'}
+function addRow(d){
+  var body=document.getElementById("resBody");
+  var empty=body.querySelector(".empty-state");if(empty)empty.remove();
+  resultCount++;
+  var cls=d.status==="encrypted"||d.label==="HIGH ENTROPY"?"b-enc":d.status==="renamed"?"b-ren":"b-enc";
+  var row=document.createElement("div");row.className="rrow";
+  row.innerHTML='<span class="rbadge '+cls+'">'+esc(d.label)+'</span><div class="r-file"><div class="r-name" title="'+esc(d.filepath)+'">'+esc(d.filename)+'</div><div class="r-path">'+esc(d.filepath)+'</div></div><div class="r-rsn" title="'+esc(d.reason)+'">'+esc(d.reason)+'</div><div class="r-evt">'+esc(d.event||"")+'</div>';
+  body.insertBefore(row,body.firstChild);
+  var rows=body.querySelectorAll(".rrow");if(rows.length>200)rows[rows.length-1].remove();
+  document.getElementById("btnSolLink").style.display=""
+}
+function showTicker(d){document.getElementById("tkFile").textContent=d.filename;document.getElementById("tkRsn").textContent=d.reason;document.getElementById("ticker").style.display="";if(tickTimer)clearTimeout(tickTimer);tickTimer=setTimeout(closeTicker,5000)}
+function closeTicker(){document.getElementById("ticker").style.display="none"}
+function esc(s){if(!s)return"";return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+
+document.getElementById("watchPath").addEventListener("keydown",function(e){if(e.key==="Enter")startWatch()});
+if(IS_WATCHING){document.getElementById("btnStart").style.display="none";document.getElementById("btnStop").style.display="";document.getElementById("watchPath").value=LIVE_PATH}
+
+window.startWatch=startWatch;window.stopWatch=stopWatch;window.clearResults=clearResults;window.closeTicker=closeTicker;
+}());
+</script>
+</body>
+</html>

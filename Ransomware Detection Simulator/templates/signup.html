@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Signup — RansomShield</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--neon:#00f5d4;--neon2:#7b61ff;--accent:#ff3cac;--ok:#00ff99;--danger:#ff4b6e;--bg:#030a12;--surface:#0a1628;--border:rgba(0,245,212,.12);--border2:rgba(123,97,255,.15);--text:#e2eaf4;--muted:#4a6580;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100vh;background:var(--bg);font-family:'Rajdhani',sans-serif;color:var(--text);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-x:hidden}
+    .bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+    .bg-canvas::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(0,245,212,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,212,.025) 1px,transparent 1px);background-size:60px 60px;animation:gridDrift 30s linear infinite}
+    @keyframes gridDrift{to{transform:translate(60px,60px)}}
+    .orb{position:absolute;border-radius:50%;filter:blur(120px);animation:orbFloat var(--dur,14s) ease-in-out infinite alternate}
+    .orb-1{width:600px;height:600px;background:var(--neon2);opacity:.12;top:-200px;left:-200px;--dur:16s}
+    .orb-2{width:500px;height:500px;background:var(--accent);opacity:.1;bottom:-200px;right:-150px;--dur:12s}
+    .orb-3{width:350px;height:350px;background:var(--neon);opacity:.07;top:50%;left:50%;--dur:20s}
+    @keyframes orbFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,30px) scale(1.08)}}
+
+    .card{position:relative;z-index:1;width:min(700px,100%);background:rgba(10,22,40,.97);border:1px solid rgba(0,245,212,.1);border-radius:24px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.7);animation:cardIn .7s cubic-bezier(.22,1,.36,1) both;backdrop-filter:blur(20px)}
+    @keyframes cardIn{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .accent-bar{height:3px;background:linear-gradient(90deg,var(--neon2),var(--neon),var(--accent))}
+
+    .card-header{padding:36px 44px 28px;border-bottom:1px solid rgba(0,245,212,.06);display:flex;align-items:center;gap:20px;background:rgba(0,245,212,.02)}
+    .shield-mini{width:50px;height:50px;filter:drop-shadow(0 0 12px rgba(0,245,212,.4))}
+    .header-text .badge{font-family:'Orbitron',monospace;font-size:9px;color:var(--neon2);letter-spacing:.25em;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+    .header-text .badge::before{content:'';width:18px;height:1px;background:var(--neon2)}
+    .header-text h1{font-family:'Orbitron',monospace;font-size:22px;font-weight:700;background:linear-gradient(135deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px}
+    .header-text p{font-size:14px;color:var(--muted)}
+
+    .steps{display:flex;align-items:center;padding:18px 44px;gap:0;border-bottom:1px solid rgba(0,245,212,.06);background:rgba(0,0,0,.2)}
+    .step{display:flex;align-items:center;gap:8px;flex:1;font-family:'Orbitron',monospace;font-size:9px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;transition:color .3s}
+    .step.active{color:var(--neon)}.step.done{color:var(--ok)}
+    .step-circle{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--muted);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;transition:all .3s}
+    .step.active .step-circle{border-color:var(--neon);background:rgba(0,245,212,.1);color:var(--neon);box-shadow:0 0 12px rgba(0,245,212,.25)}
+    .step.done .step-circle{border-color:var(--ok);background:rgba(0,255,153,.1);color:var(--ok)}
+    .step-line{flex:1;height:1px;background:rgba(255,255,255,.06);margin:0 8px;transition:background .3s}
+    .step-line.done{background:rgba(0,255,153,.3)}
+
+    .form-body{padding:32px 44px}
+    .sec-label{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:.22em;color:var(--neon2);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+    .sec-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(123,97,255,.3),transparent)}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .field{margin-bottom:18px}
+    .field label{display:flex;justify-content:space-between;align-items:center;font-family:'Orbitron',monospace;font-size:9px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:7px}
+    .field label .req{font-size:10px;color:var(--accent)}
+    .input-wrap{position:relative}
+    .field input{width:100%;padding:12px 40px 12px 42px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:500;outline:none;transition:all .25s}
+    .field input::placeholder{color:rgba(74,101,128,.45)}
+    .field input:focus{border-color:var(--neon);background:rgba(0,245,212,.04);box-shadow:0 0 0 3px rgba(0,245,212,.1)}
+    .field input.valid{border-color:rgba(0,255,153,.5);background:rgba(0,255,153,.04)}
+    .field input.invalid{border-color:rgba(255,75,110,.4);background:rgba(255,75,110,.04)}
+    .ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none;opacity:.5}
+    .field-status{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+    .field input.valid~.field-status,.field input.invalid~.field-status{opacity:1}
+    .val-msg{font-size:12px;margin-top:5px;padding-left:4px;min-height:16px;transition:all .2s;display:flex;align-items:center;gap:4px}
+    .val-msg.ok{color:var(--ok)}.val-msg.err{color:var(--danger)}
+
+    .strength-wrap{margin-top:8px;display:flex;gap:4px;align-items:center}
+    .strength-bar{height:4px;border-radius:4px;flex:1;background:rgba(255,255,255,.06);transition:background .3s}
+    .strength-label{font-family:'Orbitron',monospace;font-size:9px;color:var(--muted);min-width:50px;text-align:right;transition:color .3s}
+
+    .toggle-pw{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:15px;opacity:.4;transition:opacity .2s;padding:0}
+    .toggle-pw:hover{opacity:.9}
+
+    .terms-row{display:flex;align-items:flex-start;gap:12px;padding:14px 18px;background:rgba(123,97,255,.05);border:1px solid rgba(123,97,255,.15);border-radius:10px;margin-bottom:24px;cursor:pointer}
+    .terms-row input[type="checkbox"]{display:none}
+    .custom-check{width:18px;height:18px;border:1.5px solid rgba(123,97,255,.4);border-radius:4px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:11px;color:transparent}
+    .terms-row input:checked~.custom-check{background:rgba(0,245,212,.1);border-color:var(--neon);color:var(--neon)}
+    .terms-text{font-size:13px;color:var(--muted);line-height:1.6}
+    .terms-text span{color:var(--neon);cursor:pointer}
+
+    .btn-register{width:100%;padding:15px;background:linear-gradient(135deg,var(--neon2),var(--neon));border:none;border-radius:10px;color:#fff;font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:.18em;cursor:pointer;position:relative;overflow:hidden;transition:all .3s}
+    .btn-register::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.2),transparent 60%);opacity:0;transition:opacity .3s}
+    .btn-register:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(123,97,255,.4)}
+    .btn-register:hover::before{opacity:1}
+    .btn-register:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+    .card-footer{padding:20px 44px;border-top:1px solid rgba(0,245,212,.06);display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.2)}
+    .login-link{font-size:13px;color:var(--muted)}
+    .login-link a{color:var(--neon);text-decoration:none;font-weight:600;transition:all .2s}
+    .login-link a:hover{color:var(--neon2)}
+    .secure-badge{display:flex;align-items:center;gap:6px;font-family:'Orbitron',monospace;font-size:9px;color:var(--muted);letter-spacing:.12em}
+    .sdot{width:6px;height:6px;background:var(--ok);border-radius:50%;box-shadow:0 0 6px var(--ok);animation:blink 1.6s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+    @media(max-width:560px){.card-header,.form-body,.card-footer,.steps{padding-left:20px;padding-right:20px}.row2{grid-template-columns:1fr}.steps .step-label{display:none}}
+  </style>
+</head>
+<body>
+<div class="bg-canvas">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+</div>
+<div class="card">
+  <div class="accent-bar"></div>
+  <div class="card-header">
+    <svg class="shield-mini" viewBox="0 0 52 52" fill="none">
+      <defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00f5d4"/><stop offset="100%" stop-color="#7b61ff"/></linearGradient></defs>
+      <path d="M26 4L8 13v13c0 11 8.3 21.3 18 23 9.7-1.7 18-12 18-23V13L26 4z" fill="rgba(0,245,212,.06)" stroke="url(#hg)" stroke-width="1.8"/>
+      <path d="M18 26l6 6 10-12" stroke="url(#hg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="header-text">
+      <div class="badge">New Operator Registration</div>
+      <h1>Create Identity</h1>
+      <p>Join RansomShield — set up your operator account</p>
+    </div>
+  </div>
+
+  <div class="steps" id="stepIndicator">
+    <div class="step active" id="step1"><div class="step-circle">1</div><span class="step-label">Identity</span></div>
+    <div class="step-line" id="line1"></div>
+    <div class="step" id="step2"><div class="step-circle">2</div><span class="step-label">Contact</span></div>
+    <div class="step-line" id="line2"></div>
+    <div class="step" id="step3"><div class="step-circle">3</div><span class="step-label">Security</span></div>
+  </div>
+
+  <form action="/create_account" method="POST" id="signupForm" novalidate>
+    <div class="form-body">
+      <div class="sec-label">Account Credentials</div>
+      <div class="row2">
+        <div class="field">
+          <label>Username <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="ico">🆔</span>
+            <input type="text" id="username" name="username" placeholder="Choose a username" required minlength="3" maxlength="30" autocomplete="username"/>
+            <span class="field-status" id="usernameStatus"></span>
+          </div>
+          <div class="val-msg" id="usernameMsg"></div>
+        </div>
+        <div class="field">
+          <label>Full Name <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="ico">👤</span>
+            <input type="text" id="fullname" name="full_name" placeholder="Your full name" required minlength="2"/>
+            <span class="field-status" id="fullnameStatus"></span>
+          </div>
+          <div class="val-msg" id="fullnameMsg"></div>
+        </div>
+      </div>
+      <div class="sec-label" style="margin-top:8px">Contact Information</div>
+      <div class="row2">
+        <div class="field">
+          <label>Email Address <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="ico">📧</span>
+            <input type="email" id="email" name="email" placeholder="you@college.edu" required autocomplete="email"/>
+            <span class="field-status" id="emailStatus"></span>
+          </div>
+          <div class="val-msg" id="emailMsg"></div>
+        </div>
+        <div class="field">
+          <label>Phone Number</label>
+          <div class="input-wrap">
+            <span class="ico">📱</span>
+            <input type="tel" id="phone" name="phone" placeholder="+91 XXXXX XXXXX" pattern="[+]?[0-9\s\-()]{7,15}"/>
+            <span class="field-status" id="phoneStatus"></span>
+          </div>
+          <div class="val-msg" id="phoneMsg"></div>
+        </div>
+      </div>
+      <div class="sec-label" style="margin-top:8px">Security Keys</div>
+      <div class="row2">
+        <div class="field">
+          <label>Password <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="ico">🔒</span>
+            <input type="password" id="password" name="password" placeholder="Create a password" required minlength="8" autocomplete="new-password"/>
+            <button type="button" class="toggle-pw" data-target="password">👁</button>
+          </div>
+          <div class="strength-wrap" id="strengthWrap" style="display:none">
+            <div class="strength-bar" id="sb1"></div>
+            <div class="strength-bar" id="sb2"></div>
+            <div class="strength-bar" id="sb3"></div>
+            <div class="strength-bar" id="sb4"></div>
+            <span class="strength-label" id="strengthLabel">—</span>
+          </div>
+          <div class="val-msg" id="passwordMsg"></div>
+        </div>
+        <div class="field">
+          <label>Confirm Password <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="ico">🔐</span>
+            <input type="password" id="confirm_password" name="confirm_password" placeholder="Repeat password" required autocomplete="new-password"/>
+            <button type="button" class="toggle-pw" data-target="confirm_password">👁</button>
+          </div>
+          <div class="val-msg" id="confirmMsg"></div>
+        </div>
+      </div>
+      <label class="terms-row" for="terms">
+        <input type="checkbox" id="terms" name="terms" required/>
+        <div class="custom-check" id="checkIcon"></div>
+        <div class="terms-text">I agree to the <span>Terms of Use</span> and <span>Privacy Policy</span>. This account is for educational use under the RansomShield mini-project only.</div>
+      </label>
+      <button type="submit" class="btn-register" id="submitBtn">⚡ REGISTER ACCOUNT</button>
+    </div>
+  </form>
+
+  <div class="card-footer">
+    <div class="login-link">Already registered? <a href="/">Login here →</a></div>
+    <div class="secure-badge"><div class="sdot"></div>SECURE FORM</div>
+  </div>
+</div>
+<script>
+function setField(id,type,msg){const i=document.getElementById(id),m=document.getElementById(id+"Msg"),s=document.getElementById(id+"Status");if(!i)return;i.classList.remove("valid","invalid");if(type==="ok"){i.classList.add("valid");if(m){m.className="val-msg ok";m.textContent=msg?"✓ "+msg:""}if(s)s.textContent="✓"}else if(type==="err"){i.classList.add("invalid");if(m){m.className="val-msg err";m.textContent=msg?"✕ "+msg:""}if(s)s.textContent="✕"}else{if(m){m.className="val-msg";m.textContent=""}if(s)s.textContent=""}}
+function isEmpty(v){return!v||v.trim().length===0}
+document.getElementById("username").addEventListener("input",function(){const v=this.value.trim();if(isEmpty(v))return setField("username","","");if(v.length<3)return setField("username","err","At least 3 characters");if(v.length>30)return setField("username","err","Maximum 30 characters");if(!/^[a-zA-Z0-9_]+$/.test(v))return setField("username","err","Letters, numbers & underscore only");setField("username","ok","Looks good!");updateStep1()});
+document.getElementById("fullname").addEventListener("input",function(){const v=this.value.trim();if(isEmpty(v))return setField("fullname","","");if(v.length<2)return setField("fullname","err","Enter your full name");setField("fullname","ok","Name looks valid");updateStep1()});
+document.getElementById("email").addEventListener("input",function(){const v=this.value.trim();if(isEmpty(v))return setField("email","","");if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return setField("email","err","Enter a valid email");setField("email","ok","Valid email");updateStep2()});
+document.getElementById("phone").addEventListener("input",function(){const v=this.value.trim();if(isEmpty(v))return setField("phone","","");if(!/^[+]?[0-9\s\-()\\.]{7,15}$/.test(v))return setField("phone","err","Invalid phone number");setField("phone","ok","Valid number")});
+function checkStrength(pw){let s=0;if(pw.length>=8)s++;if(pw.length>=12)s++;if(/[A-Z]/.test(pw)&&/[a-z]/.test(pw))s++;if(/\d/.test(pw))s++;if(/[^a-zA-Z0-9]/.test(pw))s++;return Math.min(s,4)}
+const sColors=["","#ff4b6e","#ff8c42","#ffd60a","#00ff99"],sLabels=["","WEAK","FAIR","GOOD","STRONG"];
+document.getElementById("password").addEventListener("input",function(){const v=this.value;if(!v){setField("password","","");document.getElementById("strengthWrap").style.display="none";return}document.getElementById("strengthWrap").style.display="flex";const s=checkStrength(v);["sb1","sb2","sb3","sb4"].forEach((id,i)=>{document.getElementById(id).style.background=i<s?sColors[s]:"rgba(255,255,255,.06)"});const lbl=document.getElementById("strengthLabel");lbl.textContent=sLabels[s];lbl.style.color=sColors[s];if(v.length<8)setField("password","err","Minimum 8 characters");else if(s<2)setField("password","err","Password too weak");else{setField("password","ok","Password accepted");updateStep3()}const cf=document.getElementById("confirm_password").value;if(cf)validateConfirm(v,cf)});
+function validateConfirm(pw,cf){const f=document.getElementById("confirm_password"),m=document.getElementById("confirmMsg");if(!cf){f.classList.remove("valid","invalid");m.textContent="";return}if(pw!==cf){f.classList.remove("valid");f.classList.add("invalid");m.className="val-msg err";m.textContent="✕ Passwords do not match"}else{f.classList.remove("invalid");f.classList.add("valid");m.className="val-msg ok";m.textContent="✓ Passwords match";updateStep3()}}
+document.getElementById("confirm_password").addEventListener("input",function(){validateConfirm(document.getElementById("password").value,this.value)});
+function isValid(id){return document.getElementById(id)?.classList.contains("valid")}
+function updateStep1(){const ok=isValid("username")&&isValid("fullname");const s1=document.getElementById("step1");if(ok){s1.classList.remove("active");s1.classList.add("done");s1.querySelector(".step-circle").textContent="✓"}else{s1.classList.remove("done");s1.classList.add("active");s1.querySelector(".step-circle").textContent="1"}if(ok){document.getElementById("step2").classList.add("active");document.getElementById("line1").classList.add("done")}}
+function updateStep2(){const ok=isValid("email");const s2=document.getElementById("step2");if(ok){s2.classList.remove("active");s2.classList.add("done");s2.querySelector(".step-circle").textContent="✓"}else s2.querySelector(".step-circle").textContent="2";if(ok){document.getElementById("step3").classList.add("active");document.getElementById("line2").classList.add("done")}}
+function updateStep3(){const ok=isValid("password")&&isValid("confirm_password");const s3=document.getElementById("step3");if(ok){s3.classList.remove("active");s3.classList.add("done");s3.querySelector(".step-circle").textContent="✓"}else s3.querySelector(".step-circle").textContent="3"}
+document.getElementById("terms").addEventListener("change",function(){document.getElementById("checkIcon").textContent=this.checked?"✓":""});
+document.querySelectorAll(".toggle-pw").forEach(btn=>{btn.addEventListener("click",function(){const t=document.getElementById(this.dataset.target);t.type=t.type==="password"?"text":"password";this.textContent=t.type==="password"?"👁":"🙈"})});
+document.getElementById("signupForm").addEventListener("submit",function(e){let ok=true;const checks=[{id:"username",test:v=>v.trim().length>=3&&/^[a-zA-Z0-9_]+$/.test(v.trim()),msg:"Enter a valid username (min 3 chars)"},{id:"fullname",test:v=>v.trim().length>=2,msg:"Enter your full name"},{id:"email",test:v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),msg:"Enter a valid email"},{id:"password",test:v=>v.length>=8&&checkStrength(v)>=2,msg:"Password too weak"},{id:"confirm_password",test:v=>v===document.getElementById("password").value,msg:"Passwords do not match"}];checks.forEach(c=>{const inp=document.getElementById(c.id);if(inp&&!c.test(inp.value)){ok=false;inp.classList.remove("valid");inp.classList.add("invalid");const m=document.getElementById(c.id+"Msg");if(m){m.className="val-msg err";m.textContent="✕ "+c.msg}}});if(!document.getElementById("terms").checked){ok=false;document.getElementById("terms").closest(".terms-row").style.borderColor="rgba(255,75,110,.4)"}if(!ok){e.preventDefault();const b=document.getElementById("submitBtn");b.textContent="⚠ Fix errors above";b.style.background="linear-gradient(135deg,#ff4b6e,#ff3cac)";setTimeout(()=>{b.textContent="⚡ REGISTER ACCOUNT";b.style.background=""},2200)}else{const b=document.getElementById("submitBtn");b.textContent="⏳ Registering…";b.disabled=true}});
+</script>
+</body>
+</html>

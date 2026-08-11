@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Solution — RansomShield</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --neon:#00f5d4;--neon2:#7b61ff;--accent:#ff3cac;
+      --warn:#ffd60a;--danger:#ff4b6e;--ok:#00ff99;--orange:#ff8c42;
+      --bg:#050d17;--surface:#0c1a2e;
+      --border:rgba(0,245,212,.12);--border2:rgba(123,97,255,.15);
+      --text:#e2eaf4;--muted:#4a6580;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100vh;background:var(--bg);font-family:'Inter',sans-serif;color:var(--text)}
+    .bg-fixed{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+    .bg-fixed::before{content:'';position:absolute;inset:0;
+      background-image:linear-gradient(rgba(0,245,212,.02) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(0,245,212,.02) 1px,transparent 1px);
+      background-size:50px 50px;animation:gridDrift 24s linear infinite}
+    @keyframes gridDrift{to{transform:translate(50px,50px)}}
+    .orb{position:absolute;border-radius:50%;filter:blur(100px);animation:orbFloat var(--dur,14s) ease-in-out infinite alternate}
+    .orb-1{width:500px;height:500px;background:var(--neon2);opacity:.14;top:-200px;left:-150px;--dur:14s}
+    .orb-2{width:380px;height:380px;background:var(--accent);opacity:.11;bottom:-150px;right:-100px;--dur:11s}
+    .orb-3{width:280px;height:280px;background:var(--neon);opacity:.08;top:40%;left:55%;--dur:18s}
+    @keyframes orbFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(25px,25px) scale(1.06)}}
+
+    /* TOPBAR */
+    .topbar{height:64px;display:flex;align-items:center;justify-content:space-between;
+      padding:0 24px;background:rgba(5,13,23,.92);backdrop-filter:blur(16px);
+      border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;gap:12px}
+    .logo{font-family:'Orbitron',monospace;font-size:14px;font-weight:900;
+      background:linear-gradient(135deg,var(--neon),var(--neon2));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .ver{font-family:'Orbitron',monospace;font-size:7px;color:var(--muted);letter-spacing:.15em}
+    .topbar-nav{display:flex;align-items:center;gap:2px;flex:1;justify-content:center;flex-wrap:wrap}
+    .nav-link{padding:7px 11px;border-radius:8px;color:var(--muted);text-decoration:none;
+      font-family:'Orbitron',monospace;font-size:8.5px;letter-spacing:.08em;
+      transition:all .2s;position:relative;white-space:nowrap}
+    .nav-link:hover{color:var(--neon);background:rgba(0,245,212,.05)}
+    .nav-link.active{color:var(--neon);background:rgba(0,245,212,.08);border:1px solid rgba(0,245,212,.12)}
+    .badge{position:absolute;top:2px;right:2px;min-width:15px;height:15px;padding:0 3px;
+      background:var(--danger);border-radius:8px;font-size:8px;font-weight:700;color:#fff;
+      display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace}
+    .topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+    .user-pill{display:flex;align-items:center;gap:7px;padding:5px 12px;
+      background:rgba(123,97,255,.1);border:1px solid var(--border2);border-radius:30px;
+      font-family:'Orbitron',monospace;font-size:8.5px;color:var(--neon2)}
+    .sdot{width:6px;height:6px;background:var(--ok);border-radius:50%;
+      box-shadow:0 0 7px var(--ok);animation:blink 1.6s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+    .btn-logout{padding:6px 14px;background:transparent;border:1px solid rgba(255,75,110,.25);
+      border-radius:7px;color:var(--danger);font-family:'Orbitron',monospace;
+      font-size:8.5px;letter-spacing:.08em;cursor:pointer;transition:all .2s;text-decoration:none}
+    .btn-logout:hover{background:rgba(255,75,110,.1)}
+    .btn-print{padding:6px 14px;background:rgba(123,97,255,.1);border:1px solid var(--border2);
+      border-radius:7px;color:var(--neon2);font-family:'Orbitron',monospace;
+      font-size:8.5px;cursor:pointer;transition:all .2s}
+    .btn-print:hover{background:rgba(123,97,255,.2)}
+
+    /* MAIN */
+    .main{max-width:960px;margin:0 auto;padding:32px 24px 80px;position:relative;z-index:1}
+    .sec-label{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:.22em;color:var(--neon2);
+      text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:12px}
+    .sec-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(123,97,255,.3),transparent)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+    /* HERO */
+    .hero{border-radius:18px;padding:34px 38px;margin-bottom:28px;
+      animation:fadeUp .5s ease both;position:relative;overflow:hidden}
+    .hero::before{content:'';position:absolute;inset:0;opacity:.07;
+      background-image:radial-gradient(circle at 80% 50%,white 0%,transparent 70%)}
+    .hero.high{background:linear-gradient(135deg,rgba(255,75,110,.18),rgba(255,0,60,.1));
+      border:1px solid rgba(255,75,110,.35)}
+    .hero.medium{background:linear-gradient(135deg,rgba(255,214,10,.14),rgba(255,140,66,.1));
+      border:1px solid rgba(255,214,10,.3)}
+    .hero.low{background:linear-gradient(135deg,rgba(0,255,153,.1),rgba(0,245,212,.07));
+      border:1px solid rgba(0,255,153,.25)}
+    .h-inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px}
+    .h-left{display:flex;align-items:center;gap:18px}
+    .h-icon{font-size:50px;animation:pulse 2s ease-in-out infinite}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+    .h-lbl{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:.2em;margin-bottom:6px}
+    .h-title{font-family:'Orbitron',monospace;font-size:26px;font-weight:900;letter-spacing:.05em}
+    .h-sub{font-size:13px;margin-top:6px;line-height:1.6;max-width:440px}
+    .hero.high .h-lbl{color:var(--danger)}.hero.high .h-title{color:var(--danger);text-shadow:0 0 20px rgba(255,75,110,.4)}.hero.high .h-sub{color:rgba(255,180,180,.8)}
+    .hero.medium .h-lbl{color:var(--warn)}.hero.medium .h-title{color:var(--warn)}.hero.medium .h-sub{color:rgba(255,240,180,.8)}
+    .hero.low .h-lbl{color:var(--ok)}.hero.low .h-title{color:var(--ok)}.hero.low .h-sub{color:rgba(180,255,220,.8)}
+    .h-stats{display:flex;flex-direction:column;gap:10px;min-width:140px}
+    .h-stat{text-align:center;padding:12px 18px;border-radius:12px;background:rgba(0,0,0,.2)}
+    .h-stat .n{font-family:'Orbitron',monospace;font-size:22px;font-weight:900;color:#fff}
+    .h-stat .l{font-family:'Orbitron',monospace;font-size:8px;color:rgba(255,255,255,.5);letter-spacing:.1em;margin-top:3px}
+
+    /* STAT CARDS */
+    .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+    .sc{background:rgba(12,26,46,.9);border-radius:14px;padding:18px 14px;text-align:center;
+      animation:fadeUp .4s ease both}
+    .sc .n{font-family:'Orbitron',monospace;font-size:24px;font-weight:900}
+    .sc .l{font-family:'Orbitron',monospace;font-size:9px;color:var(--muted);margin-top:4px;letter-spacing:.1em}
+    .sc.danger{border:1px solid rgba(255,75,110,.25)}.sc.danger .n{color:var(--danger)}
+    .sc.warn{border:1px solid rgba(255,140,66,.22)}.sc.warn .n{color:var(--orange)}
+    .sc.safe{border:1px solid rgba(0,255,153,.18)}.sc.safe .n{color:var(--ok)}
+    .sc.info{border:1px solid rgba(0,245,212,.15)}.sc.info .n{color:var(--neon)}
+
+    /* STEPS */
+    .steps{display:flex;flex-direction:column;gap:12px;margin-bottom:28px}
+    .step{display:flex;align-items:flex-start;gap:16px;
+      background:rgba(12,26,46,.9);border-radius:14px;padding:18px 22px;
+      animation:fadeUp .4s ease both;transition:border-color .25s}
+    .step:hover{box-shadow:0 0 20px rgba(0,245,212,.04)}
+    .step.crit{border:1px solid rgba(255,75,110,.28)}
+    .step.hi{border:1px solid rgba(255,140,66,.22)}
+    .step.med{border:1px solid rgba(255,214,10,.18)}
+    .step.lo{border:1px solid rgba(0,255,153,.15)}
+    .snum{width:34px;height:34px;border-radius:50%;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;
+      font-family:'Orbitron',monospace;font-size:11px;font-weight:700}
+    .step.crit .snum{background:rgba(255,75,110,.15);color:var(--danger);border:1px solid rgba(255,75,110,.3)}
+    .step.hi .snum{background:rgba(255,140,66,.12);color:var(--orange);border:1px solid rgba(255,140,66,.25)}
+    .step.med .snum{background:rgba(255,214,10,.1);color:var(--warn);border:1px solid rgba(255,214,10,.2)}
+    .step.lo .snum{background:rgba(0,255,153,.08);color:var(--ok);border:1px solid rgba(0,255,153,.18)}
+    .scont{flex:1}
+    .stitle{font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:.07em;margin-bottom:5px}
+    .step.crit .stitle{color:var(--danger)}.step.hi .stitle{color:var(--orange)}
+    .step.med .stitle{color:var(--warn)}.step.lo .stitle{color:var(--ok)}
+    .sdesc{font-size:13px;color:#7a9ab5;line-height:1.8}
+    .stag{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:20px;
+      font-family:'Orbitron',monospace;font-size:8px;letter-spacing:.08em}
+    .step.crit .stag{background:rgba(255,75,110,.1);color:var(--danger);border:1px solid rgba(255,75,110,.2)}
+    .step.hi .stag{background:rgba(255,140,66,.1);color:var(--orange);border:1px solid rgba(255,140,66,.2)}
+    .step.med .stag{background:rgba(255,214,10,.08);color:var(--warn);border:1px solid rgba(255,214,10,.15)}
+    .step.lo .stag{background:rgba(0,255,153,.07);color:var(--ok);border:1px solid rgba(0,255,153,.15)}
+
+    /* FILES TABLE */
+    .files-panel{background:rgba(12,26,46,.9);border:1px solid rgba(255,75,110,.2);border-radius:14px;
+      overflow:hidden;margin-bottom:28px;animation:fadeUp .4s ease both}
+    .fp-head{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;
+      padding:12px 20px;background:rgba(255,75,110,.04);border-bottom:1px solid rgba(255,75,110,.1);
+      font-family:'Orbitron',monospace;font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+    .fp-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;
+      padding:11px 20px;border-bottom:1px solid rgba(255,75,110,.05);transition:background .15s}
+    .fp-row:last-child{border-bottom:none}
+    .fp-row:hover{background:rgba(255,75,110,.03)}
+    .ab{padding:3px 8px;border-radius:18px;font-family:'Orbitron',monospace;font-size:8px;
+      font-weight:700;letter-spacing:.05em;white-space:nowrap}
+    .b-enc{background:rgba(255,75,110,.15);color:var(--danger);border:1px solid rgba(255,75,110,.3)}
+    .b-ren{background:rgba(255,140,66,.12);color:var(--orange);border:1px solid rgba(255,140,66,.25)}
+    .b-ran{background:rgba(255,0,60,.15);color:#ff1a3e;border:1px solid rgba(255,0,60,.3)}
+    .fp-name{font-size:12px;color:#8ab0cc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .fp-path{font-size:10px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .fp-rsn{font-size:10px;color:var(--muted);white-space:nowrap}
+    .fp-time{font-size:10px;color:var(--muted);white-space:nowrap}
+    .empty-note{text-align:center;padding:36px 20px;font-family:'Orbitron',monospace;font-size:11px;color:var(--ok);letter-spacing:.12em}
+
+    /* TOOLS */
+    .tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+    .tool{background:rgba(12,26,46,.9);border:1px solid var(--border);border-radius:14px;
+      padding:20px;animation:fadeUp .4s ease both;transition:border-color .25s}
+    .tool:hover{border-color:rgba(123,97,255,.3);box-shadow:0 0 20px rgba(123,97,255,.06)}
+    .tool-icon{font-size:26px;margin-bottom:10px}
+    .tool-name{font-family:'Orbitron',monospace;font-size:10px;font-weight:700;color:var(--neon2);letter-spacing:.08em;margin-bottom:7px}
+    .tool-desc{font-size:12px;color:#7a9ab5;line-height:1.7;margin-bottom:8px}
+    .tag-free{display:inline-block;padding:2px 9px;border-radius:18px;font-family:'Orbitron',monospace;font-size:8px;background:rgba(0,255,153,.07);color:var(--ok);border:1px solid rgba(0,255,153,.15)}
+
+    /* DO / DONT */
+    .do-dont{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:28px}
+    .dd{background:rgba(12,26,46,.9);border-radius:14px;padding:22px;animation:fadeUp .4s ease both}
+    .dd.do{border:1px solid rgba(0,255,153,.2)}.dd.dont{border:1px solid rgba(255,75,110,.2)}
+    .dd-title{font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:.1em;margin-bottom:14px}
+    .dd.do .dd-title{color:var(--ok)}.dd.dont .dd-title{color:var(--danger)}
+    .ddi{display:flex;align-items:flex-start;gap:9px;margin-bottom:11px;font-size:13px;color:#7a9ab5;line-height:1.6}
+    .ddi:last-child{margin-bottom:0}
+    .ddi .bullet{flex-shrink:0;font-size:13px;margin-top:1px}
+
+    /* ACTIONS */
+    .act-bar{display:flex;gap:12px;flex-wrap:wrap}
+    .btn-pri{padding:12px 26px;background:linear-gradient(135deg,var(--neon2),var(--neon));
+      border:none;border-radius:10px;color:#fff;font-family:'Orbitron',monospace;
+      font-size:10px;font-weight:700;letter-spacing:.12em;cursor:pointer;transition:all .25s;text-decoration:none}
+    .btn-pri:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(123,97,255,.4)}
+    .btn-sec{padding:12px 20px;background:transparent;border:1px solid var(--border);
+      border-radius:10px;color:var(--muted);font-family:'Orbitron',monospace;
+      font-size:10px;letter-spacing:.1em;cursor:pointer;transition:all .2s;text-decoration:none}
+    .btn-sec:hover{border-color:var(--neon);color:var(--neon)}
+
+    @media(max-width:700px){
+      .stat-grid,.tools-grid,.do-dont{grid-template-columns:1fr 1fr}
+      .fp-head,.fp-row{grid-template-columns:auto 1fr}
+      .fp-rsn,.fp-time{display:none}
+    }
+  </style>
+</head>
+<body>
+<div class="bg-fixed">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div>
+    <div class="logo">RansomShield</div>
+    <div class="ver">v1.0 · SE 2024–25</div>
+  </div>
+  <nav class="topbar-nav">
+    <a href="/dashboard" class="nav-link">⚡ Dashboard</a>
+    <a href="/logs"      class="nav-link">📊 Logs</a>
+    <a href="/alerts"    class="nav-link" style="position:relative">
+      ⚠ Alerts
+      {% if unread_alerts > 0 %}
+      <span class="badge">{{ unread_alerts }}</span>
+      {% endif %}
+    </a>
+    <a href="/solution"  class="nav-link active">🛡 Solution</a>
+    <a href="/profile"   class="nav-link">👤 Profile</a>
+    <a href="/settings"  class="nav-link">⚙ Settings</a>
+  </nav>
+  <div class="topbar-right">
+    <button class="btn-print" onclick="window.print()">🖨 Print</button>
+    <div class="user-pill"><div class="sdot"></div>{{ user }}</div>
+    <a href="/logout" class="btn-logout">LOGOUT</a>
+  </div>
+</div>
+
+<div class="main">
+{% set lv = threat_level | lower %}
+
+<!-- HERO -->
+<div class="hero {{ lv }}">
+  <div class="h-inner">
+    <div class="h-left">
+      {% if lv=='high' %}
+        <div class="h-icon">🚨</div>
+        <div>
+          <div class="h-lbl">THREAT LEVEL</div>
+          <div class="h-title">HIGH RISK</div>
+          <div class="h-sub">Ransomware files detected. Immediate action is required to stop encryption and prevent data loss.</div>
+        </div>
+      {% elif lv=='medium' %}
+        <div class="h-icon">⚠️</div>
+        <div>
+          <div class="h-lbl">THREAT LEVEL</div>
+          <div class="h-title">MEDIUM RISK</div>
+          <div class="h-sub">Suspicious renamed files or patterns found. Review and act promptly to prevent escalation.</div>
+        </div>
+      {% else %}
+        <div class="h-icon">✅</div>
+        <div>
+          <div class="h-lbl">THREAT LEVEL</div>
+          <div class="h-title">ALL CLEAR</div>
+          <div class="h-sub">No ransomware detected in the last scan. Keep following best practices to stay protected.</div>
+        </div>
+      {% endif %}
+    </div>
+    <div class="h-stats">
+      <div class="h-stat">
+        <div class="n">{{ last_scan.total_files if last_scan else 0 }}</div>
+        <div class="l">Files Scanned</div>
+      </div>
+      <div class="h-stat">
+        <div class="n">{{ last_scan.infected if last_scan else total_threats }}</div>
+        <div class="l">Threats Found</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="sec-label">Scan Summary</div>
+<div class="stat-grid">
+  <div class="sc danger"><div class="n">{{ by_status.get('encrypted',0) }}</div><div class="l">Encrypted</div></div>
+  <div class="sc warn" style="animation-delay:.07s"><div class="n">{{ by_status.get('renamed',0) }}</div><div class="l">Renamed</div></div>
+  <div class="sc danger" style="animation-delay:.14s"><div class="n">{{ by_status.get('ransom',0) }}</div><div class="l">Ransom Notes</div></div>
+  <div class="sc safe" style="animation-delay:.21s"><div class="n">{{ last_scan.clean if last_scan else 0 }}</div><div class="l">Clean Files</div></div>
+</div>
+
+<!-- STEPS -->
+<div class="sec-label">Action Plan</div>
+<div class="steps">
+{% if lv=='high' %}
+  <div class="step crit" style="animation-delay:0s"><div class="snum">1</div><div class="scont"><div class="stitle">⚡ DISCONNECT FROM NETWORK IMMEDIATELY</div><div class="sdesc">Unplug Ethernet and disable Wi-Fi right now. This stops ransomware from spreading to other devices and from contacting its command-and-control server to generate new encryption keys.</div><span class="stag">CRITICAL — DO THIS FIRST</span></div></div>
+  <div class="step crit" style="animation-delay:.05s"><div class="snum">2</div><div class="scont"><div class="stitle">🛑 DO NOT PAY THE RANSOM</div><div class="sdesc">Payment doesn't guarantee file recovery. It funds criminals and makes you a repeat target. Use free decryptors from nomoreransom.org instead — many ransomware strains (WannaCry, STOP/Djvu, GandCrab) have free decryptors available.</div><span class="stag">CRITICAL</span></div></div>
+  <div class="step hi" style="animation-delay:.10s"><div class="snum">3</div><div class="scont"><div class="stitle">🔒 ISOLATE THE INFECTED MACHINE</div><div class="sdesc">Shut down or physically isolate the device. If backups exist, keep them disconnected. Boot from a clean USB environment to assess damage safely without triggering further encryption.</div><span class="stag">HIGH PRIORITY</span></div></div>
+  <div class="step hi" style="animation-delay:.15s"><div class="snum">4</div><div class="scont"><div class="stitle">🔍 IDENTIFY THE RANSOMWARE STRAIN</div><div class="sdesc">Check the ransom note filenames and encrypted extensions shown below. Upload them to id-ransomware.malwarehunterteam.com to identify the exact variant and check if decryption keys are publicly available.</div><span class="stag">HIGH PRIORITY</span></div></div>
+  <div class="step hi" style="animation-delay:.20s"><div class="snum">5</div><div class="scont"><div class="stitle">💾 CHECK SHADOW COPIES & BACKUPS</div><div class="sdesc">Run: vssadmin list shadows in Command Prompt. Use ShadowExplorer to restore previous file versions. Also check OneDrive/Google Drive version history and any external drives that weren't connected during the attack.</div><span class="stag">HIGH PRIORITY</span></div></div>
+  <div class="step med" style="animation-delay:.25s"><div class="snum">6</div><div class="scont"><div class="stitle">🧹 REMOVE MALWARE IN SAFE MODE</div><div class="sdesc">Boot into Safe Mode (F8 at startup). Run Malwarebytes Free, Kaspersky Virus Removal Tool, or ESET Online Scanner to detect and remove the ransomware executable before attempting any file recovery.</div><span class="stag">MEDIUM PRIORITY</span></div></div>
+  <div class="step med" style="animation-delay:.30s"><div class="snum">7</div><div class="scont"><div class="stitle">🔄 ATTEMPT DECRYPTION & FILE RECOVERY</div><div class="sdesc">After malware removal, use nomoreransom.org for free decryptors. Try Recuva or PhotoRec for deleted files. STOP/Djvu, WannaCry, GandCrab, and Petya all have dedicated free decryptors available online.</div><span class="stag">MEDIUM PRIORITY</span></div></div>
+  <div class="step lo" style="animation-delay:.35s"><div class="snum">8</div><div class="scont"><div class="stitle">🛡 HARDEN & REBUILD YOUR SYSTEM</div><div class="sdesc">After recovery: enable Windows Defender with Controlled Folder Access, enable automatic OS updates, implement a 3-2-1 backup strategy (3 copies, 2 media types, 1 offsite), restrict admin privileges, and never open unsolicited email attachments.</div><span class="stag">PREVENTIVE</span></div></div>
+{% elif lv=='medium' %}
+  <div class="step hi"  style="animation-delay:0s">  <div class="snum">1</div><div class="scont"><div class="stitle">🔍 REVIEW ALL FLAGGED FILES</div><div class="sdesc">The renamed/suspicious files below could indicate early ransomware activity. Open the Alerts page and examine each flagged file carefully. Do not open, execute, or move any suspicious files until identified.</div><span class="stag">HIGH PRIORITY</span></div></div>
+  <div class="step hi"  style="animation-delay:.07s"><div class="snum">2</div><div class="scont"><div class="stitle">🧹 RUN A FULL MALWARE SCAN NOW</div><div class="sdesc">Immediately run a full system scan with Windows Defender, Malwarebytes, or ESET. Boot into Safe Mode for better detection accuracy. Remove all detected threats before doing anything else.</div><span class="stag">HIGH PRIORITY</span></div></div>
+  <div class="step med" style="animation-delay:.14s"><div class="snum">3</div><div class="scont"><div class="stitle">💾 BACK UP IMPORTANT FILES IMMEDIATELY</div><div class="sdesc">If encryption hasn't fully started, copy critical files to an external drive or cloud storage now. Immediately disconnect the backup after transfer so it can't be encrypted too.</div><span class="stag">MEDIUM PRIORITY</span></div></div>
+  <div class="step med" style="animation-delay:.21s"><div class="snum">4</div><div class="scont"><div class="stitle">📡 WATCH FOR UNUSUAL NETWORK ACTIVITY</div><div class="sdesc">Open Resource Monitor → Network tab and watch for unknown outbound connections. Ransomware often contacts remote servers to exchange encryption keys. Block any suspicious connections immediately.</div><span class="stag">MEDIUM PRIORITY</span></div></div>
+  <div class="step lo"  style="animation-delay:.28s"><div class="snum">5</div><div class="scont"><div class="stitle">🛡 ENABLE CONTROLLED FOLDER ACCESS</div><div class="sdesc">Windows Security → Virus & Threat Protection → Ransomware Protection → Enable Controlled Folder Access. This prevents unauthorized apps from modifying your important folders even if ransomware reaches your system.</div><span class="stag">PREVENTIVE</span></div></div>
+{% else %}
+  <div class="step lo" style="animation-delay:0s">  <div class="snum">1</div><div class="scont"><div class="stitle">✅ MAINTAIN THE 3-2-1 BACKUP RULE</div><div class="sdesc">Keep 3 copies of important data: on 2 different media types (e.g. local + cloud), with 1 copy stored offsite or offline. Schedule automated backups weekly using Windows File History or a cloud service like OneDrive.</div><span class="stag">BEST PRACTICE</span></div></div>
+  <div class="step lo" style="animation-delay:.07s"><div class="snum">2</div><div class="scont"><div class="stitle">🔒 KEEP YOUR SYSTEM FULLY UPDATED</div><div class="sdesc">Enable automatic Windows updates. WannaCry infected 200,000+ systems in 2017 by exploiting a vulnerability that had been patched weeks earlier. An updated system is your strongest single defence against ransomware.</div><span class="stag">BEST PRACTICE</span></div></div>
+  <div class="step lo" style="animation-delay:.14s"><div class="snum">3</div><div class="scont"><div class="stitle">📧 STAY ALERT TO PHISHING</div><div class="sdesc">Over 90% of ransomware arrives by phishing email. Never open unexpected attachments or click links from unfamiliar senders. Verify suspicious emails by contacting the sender directly before clicking anything.</div><span class="stag">BEST PRACTICE</span></div></div>
+  <div class="step lo" style="animation-delay:.21s"><div class="snum">4</div><div class="scont"><div class="stitle">🛡 ENABLE RANSOMWARE PROTECTION NOW</div><div class="sdesc">Turn on Windows Defender's Controlled Folder Access. Consider adding Malwarebytes Anti-Ransomware as a second layer. Enable real-time protection and keep virus definitions updated at all times.</div><span class="stag">BEST PRACTICE</span></div></div>
+{% endif %}
+</div>
+
+<!-- AFFECTED FILES -->
+<div class="sec-label">Detected Threat Files</div>
+<div class="files-panel">
+  {% if recent_alerts %}
+  <div class="fp-head"><div>Type</div><div>File</div><div>Reason</div><div>Detected</div></div>
+  {% for a in recent_alerts %}
+  <div class="fp-row">
+    <span class="ab b-{{ a.status }}">{{ a.label }}</span>
+    <div><div class="fp-name">{{ a.filename }}</div><div class="fp-path">{{ a.filepath }}</div></div>
+    <div class="fp-rsn">{{ a.reason }}</div>
+    <div class="fp-time">{{ a.detected_at.strftime('%d %b %y %H:%M') if a.detected_at else '—' }}</div>
+  </div>
+  {% endfor %}
+  {% else %}
+  <div class="empty-note">✅ No threats detected in last scan</div>
+  {% endif %}
+</div>
+
+<!-- TOOLS -->
+<div class="sec-label">Recommended Tools</div>
+<div class="tools-grid">
+  <div class="tool"><div class="tool-icon">🔓</div><div class="tool-name">No More Ransom</div><div class="tool-desc">Official repo of free ransomware decryptors. Upload your ransom note to find the strain and get the decryption tool.</div><span class="tag-free">FREE</span></div>
+  <div class="tool" style="animation-delay:.07s"><div class="tool-icon">🧹</div><div class="tool-name">Malwarebytes Free</div><div class="tool-desc">Industry-leading malware removal. Excellent at finding and removing ransomware executables and dropper scripts.</div><span class="tag-free">FREE</span></div>
+  <div class="tool" style="animation-delay:.14s"><div class="tool-icon">🔍</div><div class="tool-name">ID Ransomware</div><div class="tool-desc">Upload a ransom note or encrypted file to identify the exact ransomware family and check for available decryption keys.</div><span class="tag-free">FREE</span></div>
+  <div class="tool" style="animation-delay:.21s"><div class="tool-icon">🛡</div><div class="tool-name">Windows Defender</div><div class="tool-desc">Built-in real-time protection with Controlled Folder Access to block unauthorized file encryption attempts.</div><span class="tag-free">FREE (Built-in)</span></div>
+  <div class="tool" style="animation-delay:.28s"><div class="tool-icon">💾</div><div class="tool-name">ShadowExplorer</div><div class="tool-desc">Browse and restore files from Windows Shadow Volume Copies — even ones ransomware attempted to delete.</div><span class="tag-free">FREE</span></div>
+  <div class="tool" style="animation-delay:.35s"><div class="tool-icon">🔬</div><div class="tool-name">ESET Online Scanner</div><div class="tool-desc">No-install browser-based deep scanner. Excellent second-opinion tool for thorough post-infection analysis.</div><span class="tag-free">FREE</span></div>
+</div>
+
+<!-- DO/DONT -->
+<div class="sec-label">Do's & Don'ts</div>
+<div class="do-dont">
+  <div class="dd do">
+    <div class="dd-title">✅ DO</div>
+    <div class="ddi"><span class="bullet">✓</span>Disconnect from network immediately if ransomware is active</div>
+    <div class="ddi"><span class="bullet">✓</span>Keep offline backups on disconnected external drives</div>
+    <div class="ddi"><span class="bullet">✓</span>Report the attack to local cybercrime authorities</div>
+    <div class="ddi"><span class="bullet">✓</span>Use free decryptors from nomoreransom.org before anything else</div>
+    <div class="ddi"><span class="bullet">✓</span>Enable Controlled Folder Access in Windows Security</div>
+    <div class="ddi"><span class="bullet">✓</span>Keep OS and all software updated automatically</div>
+    <div class="ddi"><span class="bullet">✓</span>Use strong unique passwords and enable two-factor auth</div>
+  </div>
+  <div class="dd dont">
+    <div class="dd-title">❌ DON'T</div>
+    <div class="ddi"><span class="bullet">✗</span>Do NOT pay the ransom — no guarantee of file recovery</div>
+    <div class="ddi"><span class="bullet">✗</span>Do NOT connect backup drives to an infected machine</div>
+    <div class="ddi"><span class="bullet">✗</span>Do NOT open unexpected email attachments or unknown links</div>
+    <div class="ddi"><span class="bullet">✗</span>Do NOT try to run the ransomware file to "reverse" encryption</div>
+    <div class="ddi"><span class="bullet">✗</span>Do NOT ignore double-extension files (.docx.encrypted)</div>
+    <div class="ddi"><span class="bullet">✗</span>Do NOT use the infected machine for any browsing</div>
+    <div class="ddi"><span class="bullet">✗</span>Do NOT delay — ransomware spreads fast across networks</div>
+  </div>
+</div>
+
+<!-- ACTIONS -->
+<div class="act-bar">
+  <a href="/dashboard" class="btn-pri">⚡ New Scan</a>
+  <a href="/alerts"    class="btn-sec">⚠ View Alerts</a>
+  <a href="/logs"      class="btn-sec">📊 Scan Logs</a>
+  <button class="btn-sec" onclick="window.print()">🖨 Print Report</button>
+</div>
+
+</div>
+</body>
+</html>
